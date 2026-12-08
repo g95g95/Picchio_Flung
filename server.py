@@ -33,8 +33,9 @@ if ROOT not in sys.path:
 from roska.stanze import Stanze  # noqa: E402
 
 # Percorsi pubblici: file esatti, o cartelle (con "/" finale) di cui si servono i file con l'estensione indicata.
-PUBBLICI = {"index.html", "roska.html", "font.css", "config.js", "anteprima.png", "esempi/foglio-esempio.csv"}
-CARTELLE_PUBBLICHE = {"dati/": ".js", "anteprime/": ".jpg"}
+PUBBLICI = {"index.html", "roska.html", "roska-manuale.html", "font.css", "config.js", "anteprima.png",
+            "esempi/foglio-esempio.csv"}
+CARTELLE_PUBBLICHE = {"dati/": ".js", "anteprime/": ".jpg", "manuale/": ".jpg"}
 HOST = os.environ.get("PICCHIO_HOST", "127.0.0.1")
 PORT = int(os.environ.get("PICCHIO_PORT", "8795"))
 PARTITE = os.environ.get("PICCHIO_PARTITE") or os.path.join(ROOT, "logs", "partite")

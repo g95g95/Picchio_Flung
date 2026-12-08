@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ros'ka — Manuale di istruzioni</title>
+<meta name="description" content="Il manuale illustrato di Ros'ka: come si conquista il Piceno un comune alla volta.">
+<meta name="theme-color" content="#2a1f17">
+<link rel="stylesheet" href="font.css">
+<style>
+:root{--paper:#f4ead0;--paper2:#efe2c2;--ink:#2a1f17;--ink2:#5b4a3a;--red:#b8322a;--navy:#22344a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#3a2c20;color:var(--ink);font-family:'Courier Prime',ui-monospace,monospace;font-size:16px;line-height:1.5}
+#foglio{max-width:860px;margin:0 auto;background:var(--paper);border:6px solid var(--ink);box-shadow:inset 0 0 0 2px #c9b88f;padding:18px 16px 40px;
+  background-image:radial-gradient(rgba(90,70,40,.06) 1px,transparent 1.2px);background-size:7px 7px}
+.copertina{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 16px 18px;text-align:center;background:var(--paper);margin:8px 0 26px}
+.copertina h1{font-family:'Bowlby One SC',serif;font-weight:400;font-size:clamp(44px,14vw,84px);letter-spacing:.06em;text-shadow:4px 4px 0 var(--red);line-height:1}
+.copertina h2{font-size:13px;letter-spacing:.22em;color:var(--red);margin:12px 0 8px;text-transform:uppercase}
+.copertina p{color:var(--ink2);max-width:520px;margin:0 auto}
+h3{font-family:'Bowlby One SC',serif;font-weight:400;font-size:26px;letter-spacing:.04em;margin:34px 0 4px;display:flex;align-items:baseline;gap:10px}
+h3 span{font-family:'Special Elite',monospace;font-size:14px;color:var(--paper);background:var(--red);padding:2px 9px 0}
+.occhiello{font-size:12px;letter-spacing:.16em;color:var(--red);text-transform:uppercase;margin-bottom:10px}
+p{margin:10px 0}
+ul,ol{margin:10px 0 10px 24px}
+li{margin:5px 0}
+b{color:#000}
+.nota{border:2px solid var(--ink);background:var(--paper2);padding:10px 12px;box-shadow:3px 3px 0 rgba(0,0,0,.2);margin:14px 0}
+.nota b:first-child{color:var(--red);letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+.foto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:16px 0;justify-items:center}
+figure{max-width:270px}
+figure img{width:100%;height:auto;display:block;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 rgba(0,0,0,.25);background:#fff}
+figcaption{font-size:13px;color:var(--ink2);margin-top:8px;text-align:center}
+table{border-collapse:collapse;width:100%;max-width:520px;margin:12px 0;background:var(--paper)}
+td,th{border:1.5px solid var(--ink);padding:6px 9px;text-align:left;font-size:15px}
+th{background:var(--ink);color:var(--paper);font-weight:400;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.vai{display:block;text-align:center;background:var(--navy);color:#f4ead0;font-size:18px;letter-spacing:.12em;padding:15px;border:3px double #c9b88f;outline:2px solid var(--navy);text-transform:uppercase;text-decoration:none;margin:26px auto 0;max-width:460px}
+.indice{columns:2;column-gap:26px;margin:12px 0 0 22px}
+.indice a{color:inherit}
+footer{margin-top:34px;border-top:2px solid var(--ink);padding-top:10px;font-size:12px;color:var(--ink2);text-align:center}
+@media(max-width:520px){.indice{columns:1}}
+@media print{body{background:#fff}#foglio{border:0;box-shadow:none}.vai{display:none}figure{break-inside:avoid}h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<div id="foglio">
+
+<div class="copertina">
+  <h1>ROS'KA</h1>
+  <h2>Manuale di istruzioni per conquistatori di paese</h2>
+  <p>Tutto quello che serve per prendersi il Piceno un comune alla volta, litigare con gli amici per Castel di Lama e dare la colpa ai dadi.</p>
+</div>
+
+<div class="nota"><b>In 30 secondi.</b> Da 2 a 8 giocatori si dividono 97 comuni tra il mare e i Sibillini. Ognuno ha un <b>obiettivo segreto</b>. A turno ricevi armate, attacchi i vicini con i dadi, sposti le truppe. Vince il primo che completa il suo obiettivo. Il resto di questo manuale serve a vincere meglio, o a perdere con stile.</div>
+
+<ol class="indice">
+  <li><a href="#si-parte">Si parte</a></li>
+  <li><a href="#mappa">La mappa</a></li>
+  <li><a href="#turno">Il turno in tre mosse</a></li>
+  <li><a href="#carte">Carte e tris</a></li>
+  <li><a href="#zone">Zone, fiumi e mare</a></li>
+  <li><a href="#obiettivo">L'obiettivo segreto</a></li>
+  <li><a href="#tempo">Il tempo e gli assenti</a></li>
+  <li><a href="#riepilogo">Il riepilogo</a></li>
+  <li><a href="#consigli">Dieci consigli da bar</a></li>
+  <li><a href="#domande">Domande che farai</a></li>
+</ol>
+
+<h3 id="si-parte"><span>1</span>Si parte</h3>
+<p class="occhiello">Nessun account, nessuna password, nessuna scusa</p>
+<p>Scrivi un nome. Non serve registrarsi: il gioco ti riconosce dal browser. Poi hai due strade: <b>crei una stanza</b> oppure <b>entri</b> in quella di un amico con il link o con il codice di 6 lettere.</p>
+<p>Chi crea la stanza decide le regole della serata:</p>
+<ul>
+  <li><b>Privata o pubblica.</b> Privata: entra solo chi ha il link. Pubblica: compare nell'elenco e può entrare chiunque passi di lì.</li>
+  <li><b>Quanti giocatori</b>, da 2 a 8. In 8 è una sagra, in 2 è un duello.</li>
+  <li><b>Ritmo.</b> Dal vivo (60, 90 o 120 secondi per turno) oppure lento (24 ore per turno, per chi ha anche una vita).</li>
+  <li><b>Piazzamento iniziale.</b> Automatico, e si gioca subito. Manuale, 3 armate per giro, per chi ama la preparazione più della partita.</li>
+</ul>
+<div class="foto">
+  <figure><img src="manuale/ingresso.jpg" alt="La schermata di ingresso di Ros'ka" loading="lazy"><figcaption>L'ingresso: nome, crea una stanza o entra con un codice.</figcaption></figure>
+  <figure><img src="manuale/crea.jpg" alt="La finestra per creare una stanza" loading="lazy"><figcaption>Le opzioni della stanza. Scegli bene: dopo non si cambiano.</figcaption></figure>
+  <figure><img src="manuale/sala.jpg" alt="La sala d'attesa con i giocatori" loading="lazy"><figcaption>La sala d'attesa. Manda il link, scegli colore e segno, e chi ha creato la stanza avvia.</figcaption></figure>
+</div>
+<div class="nota"><b>Attenzione.</b> Il tuo posto in partita è legato al browser. Se cambi telefono o cancelli i dati del browser, quel posto non lo ritrovi. Se invece cade solo la connessione, riapri il link dallo stesso browser e rientri al tuo posto.</div>
+
+<h3 id="mappa"><span>2</span>La mappa</h3>
+<p class="occhiello">97 comuni, 10 zone, zero pianure</p>
+<p>All'inizio i comuni vengono distribuiti a caso. Ti può toccare San Benedetto come Bolognola: non è un giudizio sulla persona.</p>
+<p>Ogni comune ha il <b>colore</b> e il <b>segno</b> del suo padrone (cerchio, stella, croce: così si gioca anche senza distinguere i colori). Il <b>numero</b> dentro il segno sono le armate. I bordi spessi dividono le zone. Le <b>linee tratteggiate</b> sul mare sono rotte. L'<b>onda</b> sotto il segno dice che lì passa un fiume.</p>
+<p>La mappa si allarga con due dita e si trascina con una. Tocca un comune per sapere come si chiama: prima o poi imparerai dov'è Monsampietro Morico.</p>
+
+<h3 id="turno"><span>3</span>Il turno in tre mosse</h3>
+<p class="occhiello">Rinforzi, botte, trasloco</p>
+<p><b>1. Rinforzi.</b> Ricevi <b>1 armata ogni 3 comuni</b>, arrotondando per difetto e senza minimo garantito: con 2 comuni ricevi zero, e te lo meriti. In più arrivano i bonus delle zone e dei fiumi che possiedi per intero. Tocca un tuo comune e scegli quante armate metterci. Vanno piazzate <b>tutte</b> prima di attaccare.</p>
+<p><b>2. Attacchi.</b> Quanti ne vuoi. Tocca un tuo comune con <b>almeno 2 armate</b>, poi un comune nemico collegato (confine o rotta di mare). Scegli da 1 a 3 dadi: al massimo le tue armate meno una, perché qualcuno a casa deve restare.</p>
+<ul>
+  <li>Chi difende tira da solo, un dado per armata, fino a 3.</li>
+  <li>Si confrontano i dadi dal più alto: il dado più basso perde un'armata.</li>
+  <li><b>In parità vince chi difende.</b> Sì, è ingiusto. No, non si cambia.</li>
+</ul>
+<p>Se il difensore resta a zero, il comune è tuo. Devi farci entrare almeno tante armate quanti dadi hai tirato nell'ultimo lancio; se vuoi, tutte meno una.</p>
+<p><b>3. Spostamento.</b> Uno solo, facoltativo, e <b>chiude il turno</b>. Sposti armate tra due comuni tuoi collegati: per confine, per mare o lungo un fiume. Almeno un'armata resta dov'era. Se non vuoi spostare niente, tocca "Fine turno".</p>
+<div class="foto">
+  <figure><img src="manuale/rinforzi.jpg" alt="La fase dei rinforzi" loading="lazy"><figcaption>Rinforzi: scegli il comune e quante armate piazzare.</figcaption></figure>
+  <figure><img src="manuale/dadi.jpg" alt="La scelta dei dadi in attacco" loading="lazy"><figcaption>Attacco: i bersagli possibili si accendono, poi scegli i dadi.</figcaption></figure>
+  <figure><img src="manuale/occupa.jpg" alt="L'occupazione di un comune conquistato" loading="lazy"><figcaption>Conquistato! Decidi quante armate traslocano nel comune nuovo.</figcaption></figure>
+</div>
+
+<h3 id="carte"><span>4</span>Carte e tris</h3>
+<p class="occhiello">Il premio per chi si dà da fare</p>
+<p>Se nel tuo turno conquisti almeno un comune, a fine turno peschi <b>una carta</b>. Una sola, anche se ne hai presi dodici. Ogni carta ha un comune e un simbolo. Tre carte giuste fanno un <b>tris</b>, che giochi nella fase dei rinforzi in cambio di armate:</p>
+<table>
+  <tr><th>Tris</th><th>Armate</th></tr>
+  <tr><td>3 cannoni</td><td>+4</td></tr>
+  <tr><td>3 fanti</td><td>+6</td></tr>
+  <tr><td>3 cavalieri</td><td>+8</td></tr>
+  <tr><td>Un fante, un cavaliere, un cannone</td><td>+10</td></tr>
+  <tr><td>Un jolly e 2 carte uguali</td><td>+12</td></tr>
+</table>
+<p>Ogni carta del tris che mostra un <b>comune tuo</b> vale 2 armate in più: ha il bordo rosso, così la riconosci. Il gioco ti propone da solo i tris che puoi fare. Se elimini un giocatore ti prendi anche le sue carte, che è il modo più antico di fare la spesa.</p>
+<div class="foto">
+  <figure><img src="manuale/carte.jpg" alt="Il pannello delle carte" loading="lazy"><figcaption>Le tue carte. Le vedi solo tu.</figcaption></figure>
+</div>
+
+<h3 id="zone"><span>5</span>Zone, fiumi e mare</h3>
+<p class="occhiello">Chi tiene tutto, incassa</p>
+<p>Chi possiede <b>una zona intera</b> riceve armate in più a ogni turno. Le zone grandi e con tanti confini pagano di più, perché tenerle è un mestiere.</p>
+<table id="tabZone"><tr><th>Zona</th><th>Bonus</th></tr></table>
+<p><b>I fiumi</b> fanno due cose. Primo: nello spostamento le tue armate <b>navigano</b> tra due comuni tuoi dello stesso fiume, anche lontani, se in mezzo c'è una catena di comuni tuoi di quel fiume. Dalla montagna al mare in una mossa. Secondo: chi possiede <b>tutti</b> i comuni di un fiume riceve un bonus a ogni turno.</p>
+<table id="tabFiumi"><tr><th>Fiume</th><th>Bonus</th></tr></table>
+<p><b>Le rotte di mare</b> sono tre e valgono come un confine, per attaccare e per spostare:</p>
+<ul id="rotte"></ul>
+<p>Quindi sì: Porto San Giorgio non è più al sicuro solo perché confina con Fermo e basta.</p>
+<div class="foto">
+  <figure><img src="manuale/zone.jpg" alt="Il pannello di zone e fiumi" loading="lazy"><figcaption>Il pannello "Zone": quanti comuni hai in ogni zona e quanto vale.</figcaption></figure>
+  <figure><img src="manuale/fiume.jpg" alt="Un fiume evidenziato sulla mappa" loading="lazy"><figcaption>Tocca una zona o un fiume nell'elenco e la mappa te lo mostra.</figcaption></figure>
+</div>
+
+<h3 id="obiettivo"><span>6</span>L'obiettivo segreto</h3>
+<p class="occhiello">Lo sai solo tu. Non dirlo a nessuno. Nemmeno per vantarti</p>
+<p>All'inizio ricevi una carta obiettivo tra 20. Può chiederti un certo numero di comuni, alcune zone intere, tutti i comuni sul mare, un fiume dalla sorgente alla foce, una catena di comuni dal mare fino a Norcia. Il pannello "Obiettivo" te lo ricorda e stima a che punto sei. Puoi nasconderlo, se hai amici che sbirciano.</p>
+<p>Appena il tuo obiettivo è completo, <b>hai vinto</b> e la partita finisce. Vinci anche se resti l'ultimo giocatore attivo.</p>
+<div class="nota"><b>Due regole di buona creanza.</b><br>
+La vittoria per obiettivo vale <b>dal giro 3</b>: nei primi due giri si gioca tutti, anche se qualcuno è già a posto.<br>
+Nei primi 4 giri non si può attaccare l'ultimo comune di un giocatore: <b>nessuno va a casa prima del giro 5</b>.</div>
+<div class="foto">
+  <figure><img src="manuale/obiettivo.jpg" alt="Il pannello dell'obiettivo segreto" loading="lazy"><figcaption>Il tuo obiettivo, con la barra di avanzamento.</figcaption></figure>
+</div>
+
+<h3 id="tempo"><span>7</span>Il tempo e gli assenti</h3>
+<p class="occhiello">Il turno non aspetta chi va a prendere il caffè</p>
+<p>In alto a destra scorre il tempo del turno. Se scade, il gioco piazza a caso i rinforzi che ti restano e passa la mano. Dopo <b>3 turni scaduti di seguito</b> diventi <b>neutrale</b>: i tuoi comuni restano sulla mappa e si difendono, ma non attaccano più e tu non puoi più vincere. Succede lo stesso se abbandoni dal menu.</p>
+<p>Chi apre il link di una partita già iniziata, senza avere un posto, la guarda da <b>spettatore</b>: vede la mappa e i giocatori, non le carte e non gli obiettivi.</p>
+<p>Nel ritmo lento non arrivano notifiche: riapri il link ogni tanto e guarda se tocca a te. Il titolo della pagina te lo dice.</p>
+
+<h3 id="riepilogo"><span>8</span>Il riepilogo</h3>
+<p class="occhiello">Le prove da portare al bar</p>
+<p>In qualsiasi momento tocca la freccia in alto a destra e scarica il riepilogo della partita, in <b>HTML</b> o in <b>PDF</b>. Dentro trovi:</p>
+<ul>
+  <li><b>chi è in vantaggio</b>, con un indice di forza (comuni, armate, rinforzi) e la tendenza degli ultimi giri;</li>
+  <li>la <b>mappa</b> colorata e i <b>grafici</b> di comuni e armate nel tempo;</li>
+  <li>per ogni giocatore: conquiste, comuni persi, armate uccise e perse, tris giocati;</li>
+  <li>l'<b>indice di fortuna</b>: quanto i dadi ti hanno voluto bene rispetto alla probabilità. Finalmente un numero per dire "ho perso per sfortuna";</li>
+  <li>chi controlla quanto di ogni zona e di ogni fiume.</li>
+</ul>
+<p>A partita in corso il riepilogo non rivela obiettivi né carte. A partita finita mostra tutto: così scopri che il tuo vicino puntava ad Ascoli fin dal primo giro.</p>
+<div class="foto">
+  <figure><img src="manuale/riepilogo.jpg" alt="La finestra per scaricare il riepilogo" loading="lazy"><figcaption>HTML per guardarlo subito, PDF per incorniciarlo.</figcaption></figure>
+  <figure><img src="manuale/fine.jpg" alt="La schermata di fine partita" loading="lazy"><figcaption>Fine partita: vincitore e obiettivi di tutti, finalmente scoperti.</figcaption></figure>
+</div>
+
+<h3 id="consigli"><span>9</span>Dieci consigli da bar</h3>
+<ol>
+  <li>Tre comuni valgono un'armata. Due comuni valgono una pacca sulla spalla.</li>
+  <li>Attacca con 3 dadi quando puoi. Con 1 dado contro 3 stai facendo beneficenza.</li>
+  <li>La parità va a chi difende: avere una sola armata in più non è un vantaggio, è un'illusione.</li>
+  <li>Una zona piccola tenuta bene rende più di una zona grande tenuta male.</li>
+  <li>I fiumi sono autostrade: tieni la catena unita e sposti l'esercito dalla Laga al mare in una mossa.</li>
+  <li>Guarda le rotte di mare prima di lasciare un porto con un'armata sola.</li>
+  <li>Conquista almeno un comune a turno, anche piccolo: la carta arriva lo stesso.</li>
+  <li>Non giocare il tris appena lo hai. Giocalo quando serve, possibilmente con le carte dei comuni tuoi.</li>
+  <li>Chi sta vincendo si vede dal riepilogo. Fallo notare agli altri, con delicatezza.</li>
+  <li>Il tuo obiettivo è segreto. La tua faccia quando prendi Fermo, meno.</li>
+</ol>
+
+<h3 id="domande"><span>10</span>Domande che farai</h3>
+<p><b>Posso giocare dal telefono?</b> Sì, è pensato per quello. Funziona anche dal computer.</p>
+<p><b>È caduta la connessione, ho perso tutto?</b> No. Riapri il link dallo stesso browser: rientri al tuo posto.</p>
+<p><b>Posso rientrare dopo aver abbandonato?</b> No. I neutrali non tornano.</p>
+<p><b>Quanto dura una partita?</b> Dipende da quanti siete e da quanto litigate. In due si finisce in fretta, in otto conviene il ritmo lento.</p>
+<p><b>I dadi sono truccati?</b> No: li tira il server, uguali per tutti. L'indice di fortuna nel riepilogo è lì apposta per le discussioni.</p>
+<p><b>Chi vede le mie carte e il mio obiettivo?</b> Solo tu, fino alla fine della partita.</p>
+<p><b>Quante armate ho all'inizio?</b> Dipende da quanti siete:</p>
+<table id="tabDot"><tr><th>Giocatori</th><th>Armate a testa</th></tr></table>
+
+<a class="vai" href="roska.html">Ho capito, fammi giocare</a>
+
+<footer>Ros'ka è un gioco della famiglia di <a href="./">Lentà</a>. Confini © ISTAT / openpolis. Fiumi © OpenStreetMap contributors.</footer>
+</div>
+
+<script src="dati/roska.js"></script>
+<script>
+// Le tabelle vengono dai dati del gioco: restano giuste quando cambiano bonus e dotazioni.
+const riga=(a,b)=>{ const tr=document.createElement('tr'); for(const t of [a,b]){ const td=document.createElement('td'); td.textContent=t; tr.append(td); } return tr; };
+for(const z of Object.values(ROSKA.zone)) document.getElementById('tabZone').append(riga(`${z.nome} (${z.comuni.length} comuni)`,'+'+z.bonus));
+for(const f of Object.values(ROSKA.fiumi)) document.getElementById('tabFiumi').append(riga(`${f.nome} (${f.comuni.length} comuni)`,'+'+f.bonus));
+for(const [a,b] of ROSKA.mare){ const li=document.createElement('li'); li.textContent=`${ROSKA.comuni[a].nome} ↔ ${ROSKA.comuni[b].nome}`; document.getElementById('rotte').append(li); }
+for(const [k,n] of Object.entries(ROSKA.dotazione)) document.getElementById('tabDot').append(riga(k,n));
+</script>
+</body>
+</html>

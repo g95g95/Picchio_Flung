@@ -804,6 +804,7 @@ $('menuBtn').onclick=()=>{ const inGioco=$('gioco').classList.contains('on'), in
 function comeSiGioca(){ const tab=o=>`<table>${Object.values(o).map(x=>`<tr><td>${esc(x.nome)} <small>(${x.comuni.length} comuni)</small></td><td>+${x.bonus}</td></tr>`).join('')}</table>`;
   openModal(`<h2>Come si gioca</h2>
   <p>Ros'ka è un gioco di conquista a turni per 2-8 giocatori sui 97 comuni della mappa. Ogni giocatore ha un <b>obiettivo segreto</b>. Vince il primo che lo raggiunge, oppure chi resta da solo.</p>
+  <p><a class="btn" href="roska-manuale.html" target="_blank" rel="noopener">📖 Manuale illustrato</a></p>
   <h3>Preparazione</h3>
   <p>I comuni sono distribuiti a caso, con 1 armata ciascuno. Le altre armate si piazzano da sole, oppure a mano: 3 per giro, a turno.</p>
   <h3>Il turno</h3>

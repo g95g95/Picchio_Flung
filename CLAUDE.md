@@ -50,7 +50,7 @@ Le regole generali di lavoro sono in `C:\Users\pisel\.claude\CLAUDE.md`. Questo 
 - Il servizio parte con `python -I server.py`. Con `-I` la cartella dello script non è in `sys.path`: `server.py` la aggiunge prima di `import roska`.
 - Nessuna dipendenza da installare. Dopo `git pull` basta il riavvio di `RIAVVIA.bat`.
 - `server.py` serve anche il WebSocket `/ws` e `GET /riepilogo` di Ros'ka.
-- `server.py` serve solo i file in `PUBBLICI`, i `.js` di `dati/` e i `.jpg` di `anteprime/`. Tutto il resto del repo risponde 404.
+- `server.py` serve solo i file in `PUBBLICI`, i `.js` di `dati/`, i `.jpg` di `anteprime/` e i `.jpg` di `manuale/`. Tutto il resto del repo risponde 404.
 - Un nuovo file pubblico (immagine, suono, altro script) va aggiunto a `PUBBLICI` o `CARTELLE_PUBBLICHE`, altrimenti risponde 404.
 - Indirizzo pubblico: `https://lendane.tttai.it`. Da Internet si arriva solo tramite il tunnel cloudflared del PC, che punta a `http://127.0.0.1:8795`.
 - Il gioco si apre senza login di Cloudflare Access. Anche i lettori delle anteprime (WhatsApp, Telegram) ricevono la pagina.
@@ -239,6 +239,8 @@ Gioco di conquista a turni in rete sulla mappa di Lentà. Da 2 a 8 giocatori. In
 ### File
 
 - `roska.html`: la pagina (HTML, CSS, JavaScript puro). Carica `font.css`, `dati/mappa.js`, `dati/comuni-extra.js`, `dati/roska.js`.
+- `roska-manuale.html`: il manuale illustrato per i giocatori, con tono scherzoso. "Come si gioca" in `roska.html` lo apre. Le tabelle di bonus e dotazioni vengono da `dati/roska.js`. Aggiornalo quando cambiano le regole.
+- `manuale/*.jpg`: 12 schermate da telefono (520 px di larghezza) usate dal manuale.
 - `dati/roska.js`: `const ROSKA` con comuni, confini, rotte di mare, zone, fiumi, costa, dotazioni, obiettivi. È generato: non modificarlo a mano.
 - `strumenti/roska-dati.mjs`: genera `dati/roska.js`. Zone, bonus, rotte, fiumi, dotazioni e obiettivi sono costanti in cima allo script.
 - `roska/motore.py`: le regole. Nessuna rete, nessun orologio. Tutta la casualità passa da `rng`.
