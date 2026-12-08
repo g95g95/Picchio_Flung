@@ -13,8 +13,11 @@ const COMUNI=[
   ['Monteleone di Fermo','FM'],['Monterubbiano','FM'],['Montottone','FM'],['Moresco','FM'],['Ortezzano','FM'],
   ['Petritoli','FM'],['Ponzano di Fermo','FM'],["Porto Sant'Elpidio",'FM'],['Rapagnano','FM'],['Servigliano','FM'],
   ['Torre San Patrizio','FM'],
+  // Comuni del cratere del sisma 2016 a ovest dei Sibillini e della Laga.
+  ['Accumoli','RI'],['Amatrice','RI'],['Cittareale','RI'],['Norcia','PG'],['Cascia','PG'],['Preci','PG'],
+  ['Castelsantangelo sul Nera','MC'],['Visso','MC'],['Ussita','MC'],['Bolognola','MC'],['Sarnano','MC'],
 ];
-const PROV={AP:'044',FM:'109',TE:'067'};
+const PROV={AP:'044',FM:'109',TE:'067',RI:'057',PG:'054',MC:'043'};
 const SRC=p=>`https://raw.githubusercontent.com/openpolis/geojson-italy/master/geojson/limits_P_${+p}_municipalities.geojson`;
 const MAPPA=new URL('../dati/mappa.js',import.meta.url), OUT=new URL('../dati/comuni-extra.js',import.meta.url);
 const MAXRES=1;

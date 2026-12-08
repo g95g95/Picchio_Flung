@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ros'ka — La conquista del Piceno</title>
+<meta name="description" content="Ros'ka: gioco di conquista a turni sui comuni del Piceno, del Fermano, della Val Vibrata e dei Sibillini. Da 2 a 8 giocatori, in rete.">
+<meta name="theme-color" content="#2a1f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css">
+<style>
+:root{
+  --paper:#f4ead0; --paper2:#efe2c2; --ink:#2a1f17; --ink2:#5b4a3a; --red:#b8322a; --navy:#22344a;
+  --sea:#a8c2c9; --land:#f0e1ba; --bgland:#d9d3b6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#3a2c20;color:var(--ink);font-family:'Courier Prime',ui-monospace,monospace}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;touch-action:manipulation}
+a{color:inherit}
+#app{position:relative;max-width:1500px;height:100dvh;margin:0 auto;background:var(--paper);
+  border:6px solid #2a1f17;box-shadow:inset 0 0 0 2px #c9b88f;display:flex;flex-direction:column;overflow:hidden;
+  background-image:radial-gradient(rgba(90,70,40,.06) 1px,transparent 1.2px);background-size:7px 7px}
+/* intestazione */
+header{display:flex;align-items:stretch;border-bottom:2px solid var(--ink);min-height:52px;flex:none;background:var(--paper)}
+header .ib{width:50px;display:grid;place-items:center;font-size:22px;border-right:2px solid var(--ink);flex:none}
+header .ib.dx{border-right:0;border-left:2px solid var(--ink)}
+header .lbl{flex:1;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+header .lbl small{font-size:11px;letter-spacing:.12em;color:var(--ink2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .lbl b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+#tempo{display:none;align-items:center;padding:0 10px;font-size:19px;font-weight:700;border-left:2px solid var(--ink);white-space:nowrap}
+#tempo.on{display:flex}
+#tempo.poco{background:var(--red);color:var(--paper)}
+#rete{display:none;flex:none;background:var(--red);color:var(--paper);text-align:center;font-size:13px;font-weight:700;padding:5px 8px;letter-spacing:.06em}
+#rete.on{display:block}
+/* schermate */
+main{flex:1;position:relative;min-height:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.scroll{flex:1;overflow:auto;padding:16px 14px 28px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.scroll>*{width:100%;max-width:560px}
+.titlecard{background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px 20px 12px;text-align:center}
+.titlecard h1{font-family:'Bowlby One SC',serif;font-weight:400;font-size:clamp(38px,11vw,60px);letter-spacing:.06em;text-shadow:3px 3px 0 var(--red);line-height:1}
+.titlecard h2{font-size:12.5px;letter-spacing:.2em;color:var(--red);margin:8px 0 6px;display:flex;align-items:center;gap:10px;justify-content:center}
+.titlecard h2:before,.titlecard h2:after{content:"";height:5px;width:34px;border-top:1px solid var(--red);border-bottom:1px solid var(--red)}
+.titlecard p{font-size:12.5px;color:var(--ink2)}
+.card{border:2px solid var(--ink);background:var(--paper);padding:12px;box-shadow:3px 3px 0 rgba(0,0,0,.2)}
+.card h3{font-size:12px;letter-spacing:.16em;color:var(--red);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 button{font-size:12px;letter-spacing:.08em;text-decoration:underline dotted;color:var(--ink);padding:6px 2px}
+.riga{display:flex;gap:8px;align-items:stretch}
+input[type=text]{flex:1;min-width:0;border:2px solid var(--ink);background:#fbf5e3;padding:11px 10px;font-size:17px;border-radius:0}
+input[type=text]:focus{outline:3px solid rgba(184,50,42,.35)}
+#codice{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+.btn{border:2px solid var(--ink);padding:10px 14px;font-weight:700;letter-spacing:.06em;background:var(--paper2);min-height:46px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.2);text-transform:uppercase;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.vai{background:var(--red);color:var(--paper);border-color:#7d1d17}
+.btn.blu{background:var(--navy);color:#f4ead0;border-color:var(--navy)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:default}
+.bigbtn{background:var(--navy);color:#f4ead0;font-size:18px;letter-spacing:.12em;padding:15px;border:3px double #c9b88f;outline:2px solid var(--navy);text-transform:uppercase}
+.how{align-self:center;width:auto!important;border:1.5px solid var(--ink);padding:9px 18px;font-size:12px;letter-spacing:.14em;box-shadow:3px 3px 0 rgba(0,0,0,.25);background:var(--paper)}
+.how b{color:var(--red)}
+.vuoto{font-size:13px;color:var(--ink2);padding:6px 0}
+.stanzar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px dashed var(--ink2);min-height:52px}
+.stanzar:last-child{border-bottom:0}
+.stanzar b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stanzar small{font-size:12px;color:var(--ink2)}
+.stanzar span{flex:1;min-width:0}
+.stanzar em{font-style:normal;font-weight:700;color:var(--red);font-size:13px;letter-spacing:.08em}
+/* sala d'attesa */
+.cod{font-family:'Bowlby One SC',serif;font-size:38px;letter-spacing:.14em;text-align:center;text-shadow:2px 2px 0 rgba(184,50,42,.55)}
+.gioc{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--ink2);min-height:48px}
+.gioc:last-child{border-bottom:0}
+.gioc .nm{flex:1;min-width:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gioc .nm small{font-weight:400;font-size:12px;color:var(--ink2);margin-left:6px}
+.gioc .via{border:1.5px solid var(--ink);width:40px;height:40px;font-size:18px}
+.colori{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.colori button{border:2px solid var(--ink);background:var(--paper2);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:58px}
+.colori button.on{background:var(--ink);color:var(--paper)}
+.colori button:disabled{opacity:.3;cursor:default}
+/* mappa */
+.mapwrap{position:relative;min-height:0;overflow:hidden;background:var(--sea);touch-action:none;flex:1}
+.mapwrap>svg{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapwrap>svg:active{cursor:grabbing}
+.cm{fill:var(--land);transition:fill .4s,opacity .2s}
+.fills.scuro .cm:not(.chiaro){opacity:.4}
+.badges.scuro .bd:not(.chiaro){opacity:.45}
+.cmo{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.7}
+.outerline{fill:none;stroke:var(--ink);stroke-width:4.5;vector-effect:non-scaling-stroke}
+.bgp{fill:var(--bgland);stroke:#9a917a;stroke-width:.6;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.zonab{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.rotta{fill:none;stroke:var(--navy);stroke-width:2.6;stroke-dasharray:7 6;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.rottab{fill:none;stroke:#f4ead0;stroke-width:5;opacity:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.hl{fill:none;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.hl.sel{stroke:#fff;stroke-width:5}
+.hl.sel2{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
+.hl.att{stroke:var(--red);animation:batte .9s infinite alternate}
+.hl.mov{stroke:var(--navy);animation:batte .9s infinite alternate}
+.hl.zona{stroke:#fff;stroke-width:3}
+.hl.info{stroke:var(--ink);stroke-width:3;stroke-dasharray:2 4;stroke-linecap:round}
+@keyframes batte{from{stroke-opacity:1}to{stroke-opacity:.35}}
+.bd{pointer-events:none;transition:opacity .2s}
+.bd .sg{stroke:#2a1f17;stroke-width:1.6;stroke-linejoin:round}
+.bd .sg.neu{stroke-dasharray:3 2.5;fill-opacity:.55}
+.bd .num{font-family:'Courier Prime',monospace;font-weight:700;font-size:15px;fill:#fff;stroke:#2a1f17;stroke-width:3.2px;paint-order:stroke;text-anchor:middle;stroke-linejoin:round}
+.bd .nome{display:none;font-family:'Courier Prime',monospace;font-weight:700;font-size:10px;fill:var(--ink);stroke:var(--paper);stroke-width:2.8px;paint-order:stroke;text-anchor:middle}
+.badges.nomi .bd .nome{display:block}
+.bd .onda{fill:none;stroke-width:2.6;stroke-linecap:round}
+.bd .ondab{fill:none;stroke:#fff;stroke-width:5.2;stroke-linecap:round}
+.zoomctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zoomctl button{width:40px;height:40px;border:1.5px solid var(--ink);background:var(--paper);font-size:20px;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.attr{position:absolute;left:8px;bottom:5px;font-size:9px;color:#3b4c52;z-index:3;pointer-events:none}
+/* partita */
+#gioco .gbody{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+#striscia{position:absolute;left:0;right:0;top:0;display:none;gap:5px;padding:6px;z-index:5;overflow-x:auto;pointer-events:none;touch-action:pan-x}
+.chip{pointer-events:auto;flex:none;display:flex;align-items:center;gap:4px;background:var(--paper);border:1.5px solid var(--ink);padding:3px 7px 3px 4px;font-size:14px;font-weight:700;min-height:32px;box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.chip.cur{background:var(--ink);color:var(--paper)}
+.chip.via{opacity:.45;text-decoration:line-through}
+#lancio{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;background:var(--paper);border:2px solid var(--ink);outline:3px solid var(--paper);
+  box-shadow:0 0 0 5px var(--ink2);padding:8px 12px;display:none;min-width:230px;max-width:94%;pointer-events:none}
+#lancio.on{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateX(-50%) translateY(-14px);opacity:0}}
+#lancio .lt{font-size:12px;letter-spacing:.04em;text-align:center;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lancio .lr{display:flex;align-items:center;gap:8px;margin-top:5px}
+#lancio .chi{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;white-space:nowrap}
+#lancio .chi svg{flex:none}
+#lancio .chi span{overflow:hidden;text-overflow:ellipsis}
+#lancio .dd{display:flex;gap:4px;min-width:100px}
+#lancio .perde{font-size:16px;min-width:26px;text-align:right;color:var(--red);visibility:hidden}
+#lancio.fermo .perde{visibility:visible}
+.dado{width:30px;height:30px;border:2px solid var(--ink);border-radius:5px;background:var(--c,#fff);display:grid;grid-template-columns:repeat(3,1fr);padding:3px;gap:1px;flex:none}
+.dado b{border-radius:50%}
+.dado b.p{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+#lancio.fermo .dado.ko{opacity:.35}
+#lancio.fermo .dado.ok{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+#pan{width:340px;flex:none;border-left:2px solid var(--ink);overflow:auto;background:var(--paper)}
+.sez{border-bottom:2px solid var(--ink);padding:10px 12px}
+.sez h4{font-size:11px;letter-spacing:.16em;color:var(--red);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.sez h4 button{font-size:11px;letter-spacing:.08em;text-decoration:underline dotted;color:var(--ink);padding:4px 2px}
+.sez .chiudi{display:none}
+.pg{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;padding:7px 4px;border-bottom:1px dashed #b9a98a}
+.pg:last-child{border-bottom:0}
+.pg.cur{background:#e7d9ae;outline:2px solid var(--ink)}
+.pg .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .nm small{font-weight:400;font-size:11px;color:var(--ink2);margin-left:4px}
+.pg .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--red)}
+.pg .dt{grid-column:2/4;font-size:12px;color:var(--ink2)}
+.pg .dt b{color:var(--ink)}
+.pg.via .nm{text-decoration:line-through;color:var(--ink2)}
+.obi p{font-size:14px;line-height:1.4}
+.obi.nascosto p{filter:blur(6px);user-select:none}
+.prog{height:14px;border:2px solid var(--ink);background:#fbf5e3;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .5s}
+.obi small{font-size:11px;color:var(--ink2)}
+.carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.carta{border:2px solid var(--ink);background:#fbf5e3;padding:6px 4px;text-align:center;font-size:11px;line-height:1.15;min-height:84px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.carta svg{width:30px;height:30px;flex:none}
+.carta small{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.carta.mia{box-shadow:inset 0 0 0 2px var(--red)}
+.trisl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.trisl .btn{justify-content:space-between;text-transform:none;font-size:13px;text-align:left}
+.trisl .btn svg{width:20px;height:20px}
+.trisl .btn b{font-size:16px;white-space:nowrap}
+#log{font-size:12px;line-height:1.35;max-height:230px;overflow:auto}
+#log div{padding:3px 0;border-bottom:1px dotted #c9b88f}
+#log div.t{font-weight:700;color:var(--red);letter-spacing:.04em}
+.zr{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 2px;border-bottom:1px dashed #b9a98a;font-size:13px;min-height:40px}
+.zr span{flex:1;min-width:0}
+.zr small{display:block;font-size:11px;color:var(--ink2)}
+.zr b{font-size:15px}
+.zr.on{background:#e7d9ae}
+.leg{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.4}
+#azioni{flex:none;border-top:2px solid var(--ink);padding:8px 10px;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:64px}
+#azioni.attesa .ctl{opacity:.5;pointer-events:none}
+#azioni .msg{flex:1 1 230px;font-size:14px;line-height:1.3;min-width:0}
+#azioni .msg svg{vertical-align:-3px}
+#azioni .msg small{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
+#azioni .msg .gr{font-size:20px;color:var(--red)}
+#azioni .ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:46px;height:46px;border:2px solid var(--ink);background:var(--paper2);font-size:22px;font-weight:700}
+.step b{min-width:38px;text-align:center;font-size:22px}
+.step input{width:110px;accent-color:var(--red);height:40px}
+#tabs{display:none}
+/* modale e avvisi */
+.modal{position:absolute;inset:0;background:rgba(42,31,23,.55);z-index:50;display:none;place-items:center;padding:14px}
+.modal.on{display:grid}
+.modal .box{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);max-width:560px;width:100%;max-height:92%;overflow:auto;padding:20px 20px;position:relative}
+.modal h2{font-family:'Bowlby One SC',serif;font-weight:400;font-size:25px;margin:0 26px 12px 0;letter-spacing:.03em}
+.modal h3{font-size:12px;letter-spacing:.16em;color:var(--red);text-transform:uppercase;margin:14px 0 6px}
+.modal p,.modal li{font-size:14px;line-height:1.5;margin-bottom:8px}
+.modal ul,.modal ol{padding-left:20px}
+.modal .x{position:absolute;right:6px;top:4px;font-size:26px;width:44px;height:44px}
+.modal table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:8px}
+.modal td{border-bottom:1px dashed #b9a98a;padding:4px 2px}
+.modal td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.menu button,.menu a{display:block;width:100%;text-align:left;padding:14px 6px;border-bottom:1px dashed var(--ink2);font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn{flex:1;box-shadow:none;min-width:64px;padding:8px 6px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vinc{text-align:center;font-family:'Bowlby One SC',serif;font-size:26px;line-height:1.1;margin:6px 0 10px;text-shadow:2px 2px 0 rgba(184,50,42,.5)}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;z-index:60;font-size:14px;display:none;max-width:92%;text-align:center;border:2px solid var(--paper)}
+.toast.on{display:block}
+@media (max-width:760px){
+  #app{border-width:3px}
+  header{min-height:48px}
+  header .ib{width:44px}
+  header .lbl b{font-size:16px}
+  #striscia{display:flex}
+  #lancio{top:48px}
+  .zoomctl{top:50px}
+  .zoomctl button{width:38px;height:38px}
+  #pan{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:70%;border-left:0;border-top:2px solid var(--ink);transform:translateY(103%);transition:transform .22s;z-index:20;box-shadow:0 -5px 0 rgba(0,0,0,.18)}
+  #pan.on{transform:none}
+  #pan .sez{display:none;border-bottom:0;padding-bottom:16px}
+  #pan .sez.on{display:block}
+  .sez .chiudi{display:inline}
+  #log{max-height:none}
+  #tabs{display:flex;flex:none;border-top:2px solid var(--ink);background:var(--paper2)}
+  #tabs button{flex:1;padding:6px 1px;font-size:10.5px;letter-spacing:.02em;min-height:48px;border-right:1px solid var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:700;text-transform:uppercase}
+  #tabs button:last-child{border-right:0}
+  #tabs button i{font-style:normal;font-size:17px;line-height:1}
+  #tabs button.on{background:var(--ink);color:var(--paper)}
+  #azioni{padding:6px 8px;min-height:58px;gap:6px}
+  #azioni .msg{font-size:13px;flex-basis:100%}
+  #azioni .ctl{width:100%}
+  #azioni .ctl>.btn{flex:1;padding:8px 6px;font-size:13px}
+  .step input{flex:1;width:auto;min-width:60px}
+  .step{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="lbl"><small id="hdSmall">Gioco di conquista</small><b id="hdBig">Ros'ka</b></div>
+    <div id="tempo" aria-label="Tempo rimasto"></div>
+    <button class="ib dx" id="riepBtn" aria-label="Scarica riepilogo" style="display:none">⬇</button>
+  </header>
+  <div id="rete" role="status"></div>
+  <main>
+    <section class="screen on" id="ingresso">
+      <div class="scroll">
+        <div class="titlecard"><h1>ROS'KA</h1><h2>LA CONQUISTA DEL PICENO</h2><p>97 comuni, da 2 a 8 giocatori, un obiettivo segreto a testa. Dadi, rinforzi, rotte di mare e fiumi.</p></div>
+        <div class="card"><h3>Il tuo nome</h3><div class="riga"><input type="text" id="nome" maxlength="20" autocomplete="nickname" placeholder="Come ti chiami?"></div></div>
+        <div class="card" id="invito" style="display:none"><h3>Invito</h3><p style="font-size:14px;margin-bottom:10px">Hai un invito per la stanza <b id="invCod"></b>. Scrivi il tuo nome ed entra.</p><div class="riga"><button class="btn vai" id="invBtn" style="flex:1">Entra nella stanza</button><button class="btn" id="invNo">No</button></div></div>
+        <button class="bigbtn" id="creaBtn">Crea una stanza</button>
+        <div class="card"><h3>Stanze aperte <button id="aggBtn">Aggiorna</button></h3><div id="elenco"><div class="vuoto">Cerco le stanze…</div></div></div>
+        <div class="card"><h3>Entra con un codice</h3><div class="riga"><input type="text" id="codice" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button class="btn blu" id="codBtn">Entra</button></div></div>
+        <button class="how" id="howBtn"><b>?</b> COME SI GIOCA</button>
+      </div>
+    </section>
+
+    <section class="screen" id="sala">
+      <div class="scroll">
+        <div class="card"><h3>Stanza in attesa</h3><div class="cod" id="salaCod"></div><p id="salaOpz" style="font-size:12.5px;color:var(--ink2);text-align:center;margin:6px 0 10px"></p>
+          <div class="riga"><input type="text" id="salaLink" readonly aria-label="Link della stanza" style="font-size:13px"><button class="btn blu" id="salaCond">Copia</button></div></div>
+        <div class="card"><h3>Giocatori <span id="salaNum" style="color:var(--ink2)"></span></h3><div id="salaGioc"></div></div>
+        <div class="card" id="salaColCard"><h3>Il tuo colore e il tuo segno</h3><div class="colori" id="salaCol"></div></div>
+        <button class="bigbtn" id="avviaBtn">Avvia la partita</button>
+        <p id="salaNota" style="font-size:13px;color:var(--ink2);text-align:center"></p>
+        <button class="btn" id="salaEsci">Esci dalla stanza</button>
+      </div>
+    </section>
+
+    <section class="screen" id="gioco">
+      <div class="gbody">
+        <div class="mapwrap" id="mappa"><div id="striscia"></div><div id="lancio"></div></div>
+        <aside id="pan">
+          <section class="sez" data-s="giocatori"><h4>Giocatori <button class="chiudi">Chiudi ×</button></h4><div id="pGioc"></div></section>
+          <section class="sez" data-s="obiettivo"><h4>Obiettivo segreto <span><button id="obiBtn"></button> <button class="chiudi">Chiudi ×</button></span></h4><div id="pObi"></div></section>
+          <section class="sez" data-s="carte"><h4>Le mie carte <button class="chiudi">Chiudi ×</button></h4><div id="pCarte"></div></section>
+          <section class="sez" data-s="zone"><h4>Zone e fiumi <button class="chiudi">Chiudi ×</button></h4><div id="pZone"></div></section>
+          <section class="sez" data-s="registro"><h4>Registro <button class="chiudi">Chiudi ×</button></h4><div id="log"></div></section>
+        </aside>
+      </div>
+      <div id="azioni"></div>
+      <nav id="tabs">
+        <button data-s="giocatori"><i>👥</i>Giocatori</button>
+        <button data-s="obiettivo"><i>🎯</i>Obiettivo</button>
+        <button data-s="carte"><i>🃏</i><span id="tabCarte">Carte</span></button>
+        <button data-s="zone"><i>🗺</i>Zone</button>
+        <button data-s="registro"><i>📜</i>Registro</button>
+      </nav>
+    </section>
+  </main>
+
+  <div class="modal" id="modal"><div class="box"><button class="x" id="modalX" aria-label="Chiudi">×</button><div id="modalBody"></div></div></div>
+  <div class="toast" id="toast" role="alert"></div>
+</div>
+
+<script src="dati/mappa.js"></script>
+<script src="dati/comuni-extra.js"></script>
+<script src="dati/roska.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('roska:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('roska:'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- colori e segni ---------- */
+// Ogni colore ha un segno diverso: chi non distingue i colori riconosce il giocatore dalla forma.
+const pol=(n,r,r2)=>{ const m=r2?n*2:n; let d=''; for(let i=0;i<m;i++){ const a=(i*360/m-90)*Math.PI/180, R=r2&&i%2?r2:r; d+=(i?'L':'M')+(R*Math.cos(a)).toFixed(1)+','+(R*Math.sin(a)).toFixed(1); } return d+'Z'; };
+const COLORI=[
+  {n:'Rosso',hex:'#b8322a',s:'cerchio',d:'M-12.5,0a12.5,12.5 0 1,0 25,0a12.5,12.5 0 1,0 -25,0Z'},
+  {n:'Blu',hex:'#2c5a9e',s:'quadrato',d:'M-11.5,-11.5H11.5V11.5H-11.5Z'},
+  {n:'Verde',hex:'#3f8f4a',s:'triangolo',d:'M0,-16L15.5,10.5H-15.5Z',dy:2.5},
+  {n:'Ocra',hex:'#d4a017',s:'rombo',d:pol(4,16)},
+  {n:'Viola',hex:'#7656d1',s:'stella',d:pol(5,17.5,9.5),dy:1},
+  {n:'Arancio',hex:'#de7a2b',s:'esagono',d:pol(6,14)},
+  {n:'Turchese',hex:'#1f9aa3',s:'croce',d:'M-6,-14H6V-6H14V6H6V14H-6V6H-14V-6H-6Z'},
+  {n:'Nero',hex:'#473c33',s:'scudo',d:'M-12,-12.5H12V1C12,8.5 6,13 0,16C-6,13 -12,8.5 -12,1Z'},
+];
+const segno=(c,px=22)=>`<svg viewBox="-19 -19 38 38" width="${px}" height="${px}" aria-label="${COLORI[c].s}"><path d="${COLORI[c].d}" fill="${COLORI[c].hex}" stroke="#2a1f17" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const FIUMI_COL={tronto:'#1d5fa8',aso:'#0e8a7d',castellano:'#8a3fa0'};
+const SIMB={
+  fante:'<circle cx="11" cy="6.5" r="3.6"/><path d="M4.5 22v-5.5a6.5 6.5 0 0 1 13 0V22z"/><path d="M20.5 2v20" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20.5 1l2 4h-4z"/>',
+  cavaliere:'<path d="M6 22h13c.2-6.5-1.2-10.5-4-14l.8-4.5-4 2.2C7.5 6.5 4 10 3.5 14.5l3 1.3 3.3-2.3c.2 3.5-3.3 4.5-3.8 8.5z"/>',
+  cannone:'<path d="M2.5 12.5l14-6.5 2.2 4.7-14 6.5z"/><circle cx="9.5" cy="17" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="5" r="2.2"/>',
+  jolly:'<path d="M12 1.5l3 7 7.5.7-5.7 5 1.8 7.3L12 17.6 5.4 21.5l1.8-7.3-5.7-5 7.5-.7z"/>'
+};
+const simbolo=s=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-label="${s}">${SIMB[s]||''}</svg>`;
+
+/* ---------- dati ---------- */
+const DATI_OK=typeof ROSKA!=='undefined'&&typeof MAP!=='undefined';
+const COM={}, VIC={}, TERRA={}, FIUMI_DI={};
+if(DATI_OK){
+  MAP.ap.forEach(c=>{ COM[c.id]=c; VIC[c.id]=new Set(); TERRA[c.id]=new Set(); });
+  ROSKA.confini.forEach(([a,b])=>{ VIC[a].add(b); VIC[b].add(a); TERRA[a].add(b); TERRA[b].add(a); });
+  ROSKA.mare.forEach(([a,b])=>{ VIC[a].add(b); VIC[b].add(a); });
+  for(const f in ROSKA.fiumi) ROSKA.fiumi[f].comuni.forEach(c=>(FIUMI_DI[c]=FIUMI_DI[c]||[]).push(f));
+}
+
+/* ---------- stato ---------- */
+const TOKEN=(()=>{ let t=store.get('token',''); if(!/^[A-Za-z0-9_-]{16,64}$/.test(t)){ const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-', b=crypto.getRandomValues(new Uint8Array(32)); t=[...b].map(x=>A[x&63]).join(''); store.set('token',t); } return t; })();
+const IO={id:null,nome:String(store.get('nome','')).slice(0,20)};
+let ST=null;          // ultimo messaggio "stanza": tutto lo stato di gioco viene da qui
+let CODICE=null;      // stanza in cui sono o in cui sto entrando
+let IOIDX=-1;         // la mia posizione in partita.giocatori, -1 = spettatore
+let SEL=selVuota('attacca');
+let ATTESA=false, tAttesa=0, tFine=0, finitaVista=false, STANZE=null, M=null;
+function selVuota(modo){ return {modo,da:null,a:null,n:1,info:null,zona:null,fine:false,ancora:false,occ:''}; }
+
+/* ---------- avvisi, modale, suoni ---------- */
+let tToast=0;
+function avviso(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tToast); tToast=setTimeout(()=>e.classList.remove('on'),3200); }
+function openModal(html){ $('modalBody').innerHTML=html; $('modal').classList.add('on'); $('modal').querySelector('.box').scrollTop=0; }
+function closeModal(){ $('modal').classList.remove('on'); }
+$('modalX').onclick=closeModal;
+$('modal').addEventListener('click',e=>{ if(e.target===$('modal')) closeModal(); });
+let AC=null, muto=store.get('muto',false);
+function snd(tipo){ if(muto) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(); o.connect(g); g.connect(AC.destination);
+  const P={dado:[1800,.03,.05,'square'],turno:[880,.5,.15,'sine'],colpo:[110,.22,.4,'triangle']}[tipo];
+  o.type=P[3]; o.frequency.setValueAtTime(P[0],t); if(tipo==='turno') o.frequency.setValueAtTime(1320,t+.12);
+  g.gain.setValueAtTime(P[2],t); g.gain.exponentialRampToValueAtTime(.0001,t+P[1]); o.start(t); o.stop(t+P[1]+.02); }catch(e){} }
+
+/* ---------- rete ---------- */
+const URLWS=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+let ws=null, pronto=false, tentativi=0, tRic=0, nomeInviato='', DOPO=null, maiConnesso=true, uscendo=false;
+function statoRete(){ const e=$('rete'); e.classList.toggle('on',!pronto&&!maiConnesso); e.textContent='Connessione persa. Riprovo…'; }
+function connetti(){ clearTimeout(tRic); pronto=false;
+  let s; try{ s=new WebSocket(URLWS); }catch(e){ tRic=setTimeout(connetti,3000); return; }
+  ws=s;
+  // Senza nome la pagina si presenta come "Ospite": basta per l'elenco. Per creare o entrare serve il nome vero (conNome).
+  s.onopen=()=>{ nomeInviato=IO.nome||'Ospite'; s.send(JSON.stringify({t:'ciao',token:TOKEN,nome:nomeInviato})); };
+  s.onmessage=e=>{ if(ws!==s) return; let m; try{ m=JSON.parse(e.data); }catch(_){ return; } ricevi(m); };
+  s.onclose=()=>{ if(ws!==s) return; ws=null; pronto=false; maiConnesso=false; statoRete(); disegnaElenco();
+    tRic=setTimeout(connetti,Math.min(15000,600*2**tentativi++)*(.75+Math.random()/2)); };
+}
+function riconnetti(){ const s=ws; ws=null; pronto=false; if(s){ try{ s.close(); }catch(_){} } tentativi=0; connetti(); }
+function manda(m){ if(!ws||!pronto) return false; ws.send(JSON.stringify(m)); return true; }
+function ricevi(m){
+  if(m.t==='benvenuto'){ IO.id=m.id; pronto=true; maiConnesso=false; tentativi=0; uscendo=false; statoRete();
+    if(DOPO){ const f=DOPO; DOPO=null; f(); } else if(CODICE) manda({t:'entra',codice:CODICE}); else manda({t:'elenco'}); }
+  else if(m.t==='elenco'){ STANZE=m.stanze||[]; disegnaElenco(); }
+  else if(m.t==='stanza') onStanza(m);
+  // Dopo un "esci" mandato da qui il server risponde "fuori": la pagina è già all'ingresso, o già in un'altra stanza.
+  else if(m.t==='fuori'){ if(uscendo) uscendo=false; else { lascia(); avviso(m.motivo||'Sei fuori dalla stanza.'); } }
+  else if(m.t==='errore'){ avviso(m.msg||'Errore'); ATTESA=false; uscendo=false;
+    if(CODICE&&!ST) lascia(); else if(ST&&ST.partita) aggiorna(); }
+}
+// Esegue fn con il nome scritto dal giocatore. Se il server conosce un altro nome, riapre la connessione con quello giusto.
+function conNome(fn){ const n=$('nome').value.trim().slice(0,20);
+  if(!n){ avviso('Scrivi il tuo nome.'); $('nome').focus(); return; }
+  if(n!==IO.nome){ IO.nome=n; store.set('nome',n); }
+  if(pronto&&n===nomeInviato) fn(); else { DOPO=fn; riconnetti(); } }
+function entra(codice){ codice=String(codice||'').trim().toUpperCase(); if(!/^[A-Z0-9]{6}$/.test(codice)){ avviso('Il codice ha 6 caratteri.'); return; }
+  conNome(()=>{ CODICE=codice; ST=null; manda({t:'entra',codice}); }); }
+function urlStanza(c){ const u=new URL(location.href); if(c) u.searchParams.set('stanza',c); else u.searchParams.delete('stanza'); try{ history.replaceState(null,'',u); }catch(e){} }
+// Torna all'ingresso senza dire niente al server.
+function lascia(){ CODICE=null; ST=null; IOIDX=-1; urlStanza(null); closeModal(); $('invito').style.display='none'; mostra('ingresso'); manda({t:'elenco'}); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!ws){ tentativi=0; connetti(); } });
+setInterval(()=>{ if($('ingresso').classList.contains('on')&&!document.hidden) manda({t:'elenco'}); },5000);
+
+/* ---------- schermate ---------- */
+function mostra(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('riepBtn').style.display=id==='gioco'?'':'none';
+  if(id!=='gioco'){ $('tempo').classList.remove('on'); document.title="Ros'ka"; }
+  if(id==='ingresso'){ $('hdSmall').textContent='Gioco di conquista'; $('hdBig').textContent="Ros'ka"; } }
+
+/* ---------- ingresso ---------- */
+const RITMO=s=>s.ritmo==='lento'?'turni lenti, 24 h':`dal vivo, ${s.tempo} s`;
+function disegnaElenco(){ const e=$('elenco');
+  if(!pronto&&!STANZE){ e.innerHTML='<div class="vuoto">Cerco le stanze…</div>'; return; }
+  if(!STANZE||!STANZE.length){ e.innerHTML='<div class="vuoto">Nessuna stanza pubblica in attesa. Creane una.</div>'; return; }
+  e.innerHTML=STANZE.map(s=>`<button class="stanzar" data-c="${esc(s.codice)}"><span><b>${esc(s.nome)}</b><small>${s.giocatori} di ${s.max} giocatori · ${RITMO(s)}</small></span><em>ENTRA ›</em></button>`).join(''); }
+$('elenco').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(b) entra(b.dataset.c); });
+$('aggBtn').onclick=()=>{ if(!manda({t:'elenco'})) avviso('Connessione non attiva.'); };
+$('codBtn').onclick=()=>entra($('codice').value);
+$('codice').addEventListener('keydown',e=>{ if(e.key==='Enter') entra($('codice').value); });
+$('nome').value=IO.nome;
+$('nome').addEventListener('change',()=>{ const n=$('nome').value.trim().slice(0,20); if(n){ IO.nome=n; store.set('nome',n); } });
+$('howBtn').onclick=comeSiGioca;
+$('creaBtn').onclick=()=>{ const n=$('nome').value.trim(); if(!n){ avviso('Scrivi il tuo nome.'); $('nome').focus(); return; }
+  const seg=(k,voci,on)=>`<div class="seg" data-k="${k}">${voci.map(([v,t])=>`<button type="button" class="btn${String(v)===String(on)?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  openModal(`<h2>Crea una stanza</h2>
+   <div class="campo"><label for="cNome">Nome della stanza</label><div class="riga"><input type="text" id="cNome" maxlength="30" value="${esc(('Stanza di '+n).slice(0,30))}"></div></div>
+   <div class="campo"><label>Chi può entrare</label>${seg('pubblica',[['no','Privata: solo con il link'],['si','Pubblica: in elenco']],'no')}</div>
+   <div class="campo"><label>Numero massimo di giocatori</label>${seg('max',[2,3,4,5,6,7,8].map(x=>[x,x]),6)}</div>
+   <div class="campo"><label>Ritmo</label>${seg('ritmo',[['vivo','Dal vivo'],['lento','Lento: 24 h per turno']],'vivo')}</div>
+   <div class="campo" id="cTempo"><label>Tempo per turno</label>${seg('tempo',[[60,'60 s'],[90,'90 s'],[120,'120 s']],90)}</div>
+   <div class="campo"><label>Piazzamento delle armate iniziali</label>${seg('piazzamento',[['auto','Automatico'],['manuale','Manuale: 3 per giro']],'auto')}</div>
+   <button class="bigbtn" id="cOk" style="width:100%">Crea</button>`);
+  $('modalBody').querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('.btn'); if(!b) return;
+    s.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b)); if(s.dataset.k==='ritmo') $('cTempo').style.display=b.dataset.v==='vivo'?'':'none'; }));
+  $('cOk').onclick=()=>{ const v=k=>$('modalBody').querySelector(`.seg[data-k="${k}"] .on`).dataset.v;
+    const opzioni={nome:$('cNome').value.trim().slice(0,30)||'Stanza',pubblica:v('pubblica')==='si',max:+v('max'),ritmo:v('ritmo'),tempo:+v('tempo'),piazzamento:v('piazzamento')};
+    conNome(()=>{ ST=null; manda({t:'crea',opzioni}); closeModal(); }); };
+};
+
+/* ---------- sala d'attesa ---------- */
+const linkStanza=()=>location.origin+location.pathname+'?stanza='+CODICE;
+function disegnaSala(){ const S=ST.stanza, o=S.opzioni||{}, capo=S.creatore===IO.id, dentro=S.giocatori.some(g=>g.id===IO.id), presi={};
+  S.giocatori.forEach(g=>presi[g.colore]=g.id);
+  $('hdSmall').textContent='Stanza in attesa'; $('hdBig').textContent=S.nome;
+  $('salaCod').textContent=S.codice; $('salaLink').value=linkStanza();
+  $('salaOpz').textContent=`${o.pubblica?'Pubblica':'Privata'} · fino a ${o.max} giocatori · ${RITMO(o)} per turno · piazzamento ${o.piazzamento==='manuale'?'manuale':'automatico'}`;
+  $('salaNum').textContent=`${S.giocatori.length} di ${o.max}`;
+  $('salaGioc').innerHTML=S.giocatori.map(g=>`<div class="gioc">${segno(g.colore,30)}<span class="nm">${esc(g.nome)}<small>${[g.id===IO.id?'tu':'',g.id===S.creatore?'ha creato la stanza':'',g.connesso?'':'non connesso'].filter(Boolean).join(' · ')}</small></span>${capo&&g.id!==IO.id?`<button class="via" data-id="${esc(g.id)}" aria-label="Togli ${esc(g.nome)}">×</button>`:''}</div>`).join('');
+  $('salaColCard').style.display=dentro?'':'none';
+  $('salaCol').innerHTML=COLORI.map((c,i)=>`<button data-c="${i}" class="${presi[i]===IO.id?'on':''}" ${presi[i]&&presi[i]!==IO.id?'disabled':''}>${segno(i,28)}${c.n}</button>`).join('');
+  $('avviaBtn').style.display=capo?'':'none'; $('avviaBtn').disabled=S.giocatori.length<2;
+  const chi=S.giocatori.find(g=>g.id===S.creatore);
+  $('salaNota').textContent=capo?(S.giocatori.length<2?'Servono almeno 2 giocatori. Manda il link agli altri.':'Quando ci siete tutti, avvia la partita.'):`La partita parte quando ${chi?chi.nome:'chi ha creato la stanza'} la avvia.`; }
+$('salaCol').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(b&&!b.disabled) manda({t:'colore',colore:+b.dataset.c}); });
+$('salaGioc').addEventListener('click',e=>{ const b=e.target.closest('[data-id]'); if(b) manda({t:'espelli',id:b.dataset.id}); });
+$('avviaBtn').onclick=()=>manda({t:'avvia'});
+$('salaEsci').onclick=()=>{ uscendo=manda({t:'esci'}); lascia(); };
+async function condividi(){ const url=linkStanza(), testo=`Gioca a Ros'ka con me: stanza ${CODICE}`;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({title:"Ros'ka",text:testo,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); avviso('Link copiato.'); }
+  catch(e){ const i=$('salaLink'); if($('sala').classList.contains('on')){ i.focus(); i.select(); } avviso('Copia il link: '+url); } }
+$('salaCond').textContent=navigator.share&&matchMedia('(pointer:coarse)').matches?'Condividi':'Copia';
+$('salaCond').onclick=condividi;
+$('salaLink').onfocus=e=>e.target.select();
+
+/* ---------- mappa ---------- */
+const NS='http://www.w3.org/2000/svg';
+function mix(hex,a){ const h=n=>parseInt(hex.slice(n,n+2),16), L=[240,225,186]; return `rgb(${[1,3,5].map((n,i)=>Math.round(L[i]+(h(n)-L[i])*a)).join(',')})`; }
+function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+const ABBR=n=>n.replace('San Benedetto del Tronto','S. Benedetto d.T.').replace(/^Monte /,'M. ').replace(/^Sant'/,"S.").replace(/^Santa /,'S. ').replace(/^San /,'S. ').replace(/^Porto /,'P. ').replace(' del Tronto',' d.T.').replace(' delle Marche',' d.M.').replace(' di Fermo',' d.F.').replace(' sul Nera',' s.N.');
+function creaMappa(container,onPick){
+  const svg=el('svg',{viewBox:`0 0 ${MAP.W} ${MAP.H}`,preserveAspectRatio:'xMidYMid meet'});
+  const defs=el('defs',{},svg);
+  const pat=el('pattern',{id:'onde',width:46,height:22,patternUnits:'userSpaceOnUse'},defs);
+  el('path',{d:'M3 11q5-5 10 0t10 0M26 20q4-4 8 0t8 0',fill:'none',stroke:'#7f9ea6','stroke-width':.8,opacity:.7},pat);
+  const world=el('g',{},svg);
+  el('rect',{x:-500,y:-500,width:MAP.W+1000,height:MAP.H+1000,fill:'var(--bgland)'},world);
+  const bg=el('g',{},world); MAP.bg.forEach(b=>el('path',{d:b.d,class:'bgp'},bg));
+  el('path',{d:MAP.sea,fill:'var(--sea)',stroke:'#2a1f17','stroke-width':1.2,'vector-effect':'non-scaling-stroke'},world);
+  el('path',{d:MAP.sea,fill:'url(#onde)'},world);
+  // Su un telefono in verticale la vista supera il bordo alto e basso della mappa: lì il mare continua dritto.
+  [[866,-600,1300,603],[1570,1435,600,600]].forEach(([x,y,width,height])=>['var(--sea)','url(#onde)'].forEach(fill=>el('rect',{x,y,width,height,fill},world)));
+  const outer=el('g',{},world); MAP.ap.forEach(c=>el('path',{d:c.d,class:'outerline'},outer));
+  const fills=el('g',{class:'fills'},world), paths={};
+  MAP.ap.forEach(c=>{ paths[c.id]=el('path',{d:c.d,class:'cm','data-id':c.id},fills); });
+  const lines=el('g',{},world); MAP.ap.forEach(c=>el('path',{d:c.d,class:'cmo'},lines));
+  // Confine di zona: per ogni coppia di comuni confinanti di zone diverse, i tratti del bordo del primo che corrono
+  // lungo il bordo del secondo. I vertici di due comuni vicini non sempre coincidono: conta la distanza, non l'uguaglianza.
+  const anelli={}; MAP.ap.forEach(c=>anelli[c.id]=c.d.split('M').filter(Boolean).map(t=>t.replace(/Z/gi,'').split('L').map(p=>p.split(',').map(Number))));
+  const dist=(p,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy, t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)):0; return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); };
+  const lungo=(p,id)=>{ const b=COM[id].bb; return p[0]>b[0]-2&&p[0]<b[2]+2&&p[1]>b[1]-2&&p[1]<b[3]+2&&anelli[id].some(r=>r.some((q,i)=>dist(p,q,r[(i+1)%r.length])<1.5)); };
+  let zb='';
+  ROSKA.confini.forEach(([a,b])=>{ if(ROSKA.comuni[a].zona===ROSKA.comuni[b].zona) return;
+    anelli[a].forEach(r=>{ let aperto=false; r.forEach((p,i)=>{ const q=r[(i+1)%r.length];
+      if(lungo([(p[0]+q[0])/2,(p[1]+q[1])/2],b)){ zb+=(aperto?'':'M'+p)+'L'+q; aperto=true; } else aperto=false; }); }); });
+  el('path',{d:zb,class:'zonab'},world);
+  // Rotte di mare: archi tratteggiati che passano al largo (il mare è a est).
+  const rotte=el('g',{},world);
+  ROSKA.mare.forEach(([a,b])=>{ const p=COM[a].pin, q=COM[b].pin, dx=q[0]-p[0], dy=q[1]-p[1], L=Math.hypot(dx,dy)||1; let nx=dy/L, ny=-dx/L; if(nx<0){ nx=-nx; ny=-ny; }
+    const d=`M${p[0]},${p[1]}Q${((p[0]+q[0])/2+nx*L*.55).toFixed(1)},${((p[1]+q[1])/2+ny*L*.55).toFixed(1)} ${q[0]},${q[1]}`; el('path',{d,class:'rottab'},rotte); el('path',{d,class:'rotta'},rotte); });
+  const hl=el('g',{},world), badges=el('g',{class:'badges'},world), bd={}, kmax={};
+  MAP.ap.forEach(c=>{ const g=el('g',{class:'bd'},badges), inn=el('g',{},g), fi=FIUMI_DI[c.id]||[];
+    fi.forEach((f,i)=>{ const d=`M-10,${20+i*6}q5,-5.5 10,0t10,0`; el('path',{d,class:'ondab'},inn); el('path',{d,class:'onda',stroke:FIUMI_COL[f]||'#1d5fa8'},inn); });
+    const sg=el('path',{class:'sg'},inn), num=el('text',{class:'num',y:5},inn), nm=el('text',{class:'nome',y:29+fi.length*6},inn); nm.textContent=ABBR(c.nome);
+    bd[c.id]={g,inn,sg,num};
+    // Il segno non supera metà della distanza dal comune più vicino: così i segni non si coprono.
+    kmax[c.id]=Math.min(...MAP.ap.filter(o=>o!==c).map(o=>Math.hypot(o.pin[0]-c.pin[0],o.pin[1]-c.pin[1])))*.56/15; });
+  container.appendChild(svg);
+  const at=document.createElement('div'); at.className='attr'; at.textContent='Confini © ISTAT / openpolis'; container.appendChild(at);
+  // vista
+  let vb={x:0,y:0,w:MAP.W,h:MAP.H}, anim=null, pxPrima=0, largh=0;
+  const MV=200; // margine sopra e sotto la mappa
+  const clamp=()=>{ const r=container.getBoundingClientRect(), ar=(r.width||1)/(r.height||1);
+    const maxW=Math.min(MAP.W,(MAP.H+2*MV)*ar); if(vb.w>maxW){ const k=maxW/vb.w; vb.x+=vb.w*(1-k)/2; vb.y+=vb.h*(1-k)/2; vb.w*=k; vb.h*=k; }
+    vb.x=Math.max(0,Math.min(MAP.W-vb.w,vb.x)); vb.y=Math.max(-MV,Math.min(MAP.H+MV-vb.h,vb.y)); };
+  const apply=()=>{ clamp(); svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const r=svg.getBoundingClientRect(), px=Math.max(vb.w/(r.width||800),vb.h/(r.height||600));
+    if(Math.abs(px-pxPrima)<1e-4) return; pxPrima=px;
+    MAP.ap.forEach(c=>bd[c.id].g.setAttribute('transform',`translate(${c.pin[0]},${c.pin[1]}) scale(${Math.min(px,kmax[c.id]).toFixed(3)})`));
+    badges.classList.toggle('nomi',px<.62); };
+  let last=null;
+  function fit(box,pad=.18,ms=600){ last=[box,pad];
+    const r=container.getBoundingClientRect(), ar=(r.width||1)/(r.height||1);
+    let w=(box[2]-box[0])*(1+pad*2), h=(box[3]-box[1])*(1+pad*2); const cx=(box[0]+box[2])/2, cy=(box[1]+box[3])/2;
+    if(w/h<ar) w=h*ar; else h=w/ar;
+    const to={x:cx-w/2,y:cy-h/2,w,h}; cancelAnimationFrame(anim);
+    if(!ms){ vb=to; apply(); return; }
+    const from={...vb}, t0=performance.now();
+    const step=t=>{ let u=Math.min(1,(t-t0)/ms); u=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2; for(const k in vb) vb[k]=from[k]+(to[k]-from[k])*u; apply(); if(u<1) anim=requestAnimationFrame(step); };
+    anim=requestAnimationFrame(step); }
+  const home=ms=>fit(MAP.apbb,.04,ms);
+  // trascinamento e zoom
+  const ptr=new Map(); let moved=0, startDist=0, startVb=null;
+  const toSvg=(cx,cy)=>{ const r=svg.getBoundingClientRect(); const s=Math.max(vb.w/r.width,vb.h/r.height); const ox=(r.width*s-vb.w)/2, oy=(r.height*s-vb.h)/2; return [vb.x+(cx-r.left)*s-ox, vb.y+(cy-r.top)*s-oy, s]; };
+  // La cattura del puntatore parte solo con il trascinamento: catturato da subito, il click andrebbe all'svg e non al comune.
+  const capture=id=>{ try{ if(!svg.hasPointerCapture(id)) svg.setPointerCapture(id); }catch(_){} };
+  svg.addEventListener('pointerdown',e=>{ ptr.set(e.pointerId,[e.clientX,e.clientY]); moved=0; last=null; cancelAnimationFrame(anim); if(ptr.size===2){ ptr.forEach((_,id)=>capture(id)); const [a,b]=[...ptr.values()]; startDist=Math.hypot(a[0]-b[0],a[1]-b[1]); startVb={...vb}; } });
+  svg.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId)) return; const prev=ptr.get(e.pointerId); ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===1){ const [,,s]=toSvg(0,0); const dx=e.clientX-prev[0], dy=e.clientY-prev[1]; moved+=Math.abs(dx)+Math.abs(dy); if(moved>6){ capture(e.pointerId); vb.x-=dx*s; vb.y-=dy*s; apply(); } }
+    else if(ptr.size===2){ moved=99; const [a,b]=[...ptr.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1; zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2, startVb.w*startDist/d/vb.w); } });
+  const up=e=>{ ptr.delete(e.pointerId); };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  svg.addEventListener('pointerleave',e=>{ if(!svg.hasPointerCapture(e.pointerId)) ptr.delete(e.pointerId); });
+  function zoomAt(cx,cy,f){ last=null; const [px,py]=toSvg(cx,cy); const nw=Math.min(MAP.W,Math.max(110,vb.w*f)); const k=nw/vb.w; vb={x:px-(px-vb.x)*k,y:py-(py-vb.y)*k,w:nw,h:vb.h*k}; apply(); }
+  svg.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.clientX,e.clientY,e.deltaY>0?1.15:1/1.15); },{passive:false});
+  const zc=document.createElement('div'); zc.className='zoomctl'; zc.innerHTML='<button aria-label="Zoom avanti">+</button><button aria-label="Zoom indietro">−</button><button aria-label="Tutta la mappa" style="font-size:15px">⤢</button>'; container.appendChild(zc);
+  const rc=()=>container.getBoundingClientRect(), [zi,zo,zh]=zc.children;
+  zi.onclick=()=>{ const b=rc(); zoomAt(b.left+b.width/2,b.top+b.height/2,1/1.5); }; zo.onclick=()=>{ const b=rc(); zoomAt(b.left+b.width/2,b.top+b.height/2,1.5); }; zh.onclick=()=>home(400);
+  fills.addEventListener('click',e=>{ if(moved>6) return; const p=e.target.closest('.cm'); if(p) onPick(p.dataset.id); });
+  // Se cambia la larghezza la vista scelta con fit torna centrata. Se cambia solo l'altezza (la barra delle azioni cresce)
+  // la mappa non si muove sotto il dito: stessa scala, stesso angolo in alto a sinistra.
+  new ResizeObserver(()=>{ const r=container.getBoundingClientRect(); if(!r.width||!r.height) return; pxPrima=0;
+    if(last&&Math.abs(r.width-largh)>1) fit(last[0],last[1],0); else { vb.h=vb.w*r.height/r.width; apply(); }
+    largh=r.width; }).observe(container);
+  const visto={};
+  requestAnimationFrame(()=>home(0));
+  return {home, fit,
+    // Aggiorna colore, segno e numero dei soli comuni cambiati dall'ultimo disegno.
+    dipingi(P,anima){ for(const id in P.comuni){ const [i,n]=P.comuni[id], g=P.giocatori[i], b=bd[id]; if(!b||!g) continue; const col=COLORI[g.colore]||COLORI[0], k=g.colore+(g.neutrale?'n':''), v=visto[id]||(visto[id]={});
+      const cambia=v.k!==k||v.n!==n;
+      if(v.k!==k){ v.k=k; paths[id].style.fill=mix(col.hex,g.neutrale?.28:.6); b.sg.setAttribute('d',col.d); b.sg.setAttribute('fill',col.hex); b.sg.classList.toggle('neu',!!g.neutrale); b.num.setAttribute('y',5+(col.dy||0)); }
+      if(v.n!==n){ v.n=n; b.num.textContent=n; b.num.style.fontSize=n>99?'11px':''; }
+      if(cambia&&anima&&b.inn.animate) b.inn.animate([{transform:'scale(1.7)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'}); } },
+    // lista: [[id, classe]]; chiari: Set dei comuni che restano in piena luce (null = tutti).
+    evidenzia(lista,chiari){ hl.textContent=''; lista.forEach(([id,c])=>el('path',{d:COM[id].d,class:'hl '+c},hl));
+      fills.classList.toggle('scuro',!!chiari); badges.classList.toggle('scuro',!!chiari);
+      if(chiari) for(const id in paths){ const on=chiari.has(id); paths[id].classList.toggle('chiaro',on); bd[id].g.classList.toggle('chiaro',on); } },
+    inquadra(ids){ let b=[1e9,1e9,-1e9,-1e9]; ids.forEach(id=>{ const x=COM[id].bb; b=[Math.min(b[0],x[0]),Math.min(b[1],x[1]),Math.max(b[2],x[2]),Math.max(b[3],x[3])]; }); fit(b,.25,500); }
+  };
+}
+
+/* ---------- regole lato pagina ---------- */
+// Servono solo a mostrare le mosse valide. L'arbitro è il server: ogni mossa passa dal motore.
+const padrone=id=>ST.partita.comuni[id][0], armate=id=>ST.partita.comuni[id][1], mio=id=>IOIDX>=0&&padrone(id)===IOIDX;
+function bersagli(da){ const P=ST.partita, out=new Set(); if(!mio(da)||armate(da)<2) return out;
+  VIC[da].forEach(v=>{ const g=P.giocatori[padrone(v)]; if(padrone(v)!==IOIDX&&!(g.comuni<=1&&P.giro<=4)) out.add(v); }); return out; }
+function approdi(da){ const out=new Set(); if(!mio(da)||armate(da)<2) return out;
+  VIC[da].forEach(v=>{ if(mio(v)) out.add(v); });
+  (FIUMI_DI[da]||[]).forEach(f=>{ const miei=new Set(ROSKA.fiumi[f].comuni.filter(mio)), coda=[da], visti=new Set([da]);
+    while(coda.length) TERRA[coda.pop()].forEach(v=>{ if(miei.has(v)&&!visti.has(v)){ visti.add(v); coda.push(v); out.add(v); } }); });
+  return out; }
+function contesto(){ const P=ST.partita; if(!P.io||P.fase==='finita') return 'guarda'; if(P.di_turno!==P.io.id) return 'attendi';
+  if(P.occupa) return 'occupa'; if(P.fase==='piazzamento') return 'piazza'; if(P.da_piazzare>0) return 'rinforza'; return SEL.modo; }
+function limiti(c){ const P=ST.partita; return c==='occupa'?[P.occupa.min,P.occupa.max]:c==='sposta'?[1,armate(SEL.da)-1]:[1,P.da_piazzare]; }
+
+/* ---------- partita: messaggi dal server ---------- */
+const FASI={piazzamento:'Piazzamento',rinforzi:'Rinforzi',attacco:'Attacco',finita:'Finita'};
+// Il motore resta in fase "rinforzi" fino al primo attacco: senza armate da piazzare per il giocatore è già la fase di attacco.
+const faseVista=P=>P.fase==='rinforzi'&&!P.da_piazzare&&!P.occupa?'attacco':P.fase;
+const nomeG=id=>{ const g=ST.partita.giocatori.find(g=>g.id===id); return g?esc(g.nome):'?'; };
+const nomeC=id=>COM[id]?esc(COM[id].nome):'?';
+function onStanza(m){ const prima=ST, nuova=!prima||prima.stanza.codice!==m.stanza.codice;
+  ST=m; CODICE=m.stanza.codice; urlStanza(CODICE); ATTESA=false; uscendo=false; $('invito').style.display='none';
+  if(nuova){ $('log').textContent=''; SEL=selVuota('attacca'); finitaVista=false; chiudiSez(); }
+  if(m.stanza.stato==='attesa'||!m.partita){ mostra('sala'); disegnaSala(); return; }
+  const P=m.partita, primoDisegno=nuova||!prima.partita;
+  if(!$('gioco').classList.contains('on')){ mostra('gioco'); if($('modal').classList.contains('on')&&!$('modalBody').querySelector('.fine')) closeModal(); }
+  if(!M) M=creaMappa($('mappa'),tocca); else if(nuova) requestAnimationFrame(()=>M.home(0));
+  IOIDX=P.io?P.giocatori.findIndex(g=>g.id===P.io.id):-1;
+  if(primoDisegno||prima.partita.di_turno!==P.di_turno||prima.partita.fase==='piazzamento'&&P.fase!=='piazzamento'){ const z=nuova?null:SEL.zona; SEL=selVuota('attacca'); SEL.zona=z; }
+  eventi(m.eventi||[]);
+  convalida();
+  M.dipingi(P,!primoDisegno);
+  disegnaGioco();
+  if(P.fase==='finita'&&!finitaVista){ finitaVista=true; finePartita(); } }
+function riga(html,cls){ const d=document.createElement('div'); if(cls) d.className=cls; d.innerHTML=html; const L=$('log'); L.prepend(d); while(L.children.length>150) L.lastChild.remove(); }
+function eventi(evs){ const P=ST.partita; let lancio=null, conq=null;
+  evs.forEach(ev=>{ const g=ev.g!==undefined?nomeG(ev.g):'';
+    switch(ev.e){
+      case 'turno': riga(`Giro ${ev.giro} · tocca a ${g}`,'t'); if(P.io&&ev.g===P.io.id&&P.fase!=='finita'){ snd('turno'); if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate(120); avviso('Tocca a te!'); } break;
+      case 'rinforzi': { const b=[...Object.entries(ev.zone||{}).map(([z,n])=>`${esc(ROSKA.zone[z]?ROSKA.zone[z].nome:z)} +${n}`),...Object.entries(ev.fiumi||{}).map(([f,n])=>`fiume ${esc(ROSKA.fiumi[f]?ROSKA.fiumi[f].nome:f)} +${n}`)];
+        riga(`${g} riceve ${ev.n} armate${b.length?' ('+b.join(', ')+')':''}.`); break; }
+      case 'tris': riga(`${g} gioca un tris: +${ev.armate} armate.`); break;
+      case 'piazza': riga(`${g}: +${ev.n} a ${nomeC(ev.comune)}.`); break;
+      case 'lancio': lancio=ev; riga(`${g} attacca ${nomeC(ev.a)} da ${nomeC(ev.da)}: ${ev.att.join('-')} contro ${ev.dif.join('-')}. Attacco −${ev.perde_att}, difesa −${ev.perde_dif}.`); break;
+      case 'conquista': conq=ev; riga(`<b>${g} conquista ${nomeC(ev.a)}</b>${ev.a_chi?' (era di '+nomeG(ev.a_chi)+')':''}.`); break;
+      case 'occupa': riga(`${g} entra a ${nomeC(ev.a)} con ${ev.n} armate.`);
+        // Dopo l'occupazione l'attacco riparte dal comune appena preso.
+        if(P.io&&ev.g===P.io.id){ SEL=selVuota('attacca'); SEL.da=ev.a; } break;
+      case 'sposta': riga(`${g} sposta ${ev.n} armate da ${nomeC(ev.da)} a ${nomeC(ev.a)}.`); break;
+      case 'carta': riga(`${g} riceve una carta.`); break;
+      case 'eliminato': riga(`<b>${g} è eliminato</b>${ev.da_chi?' da '+nomeG(ev.da_chi):''}.`); break;
+      case 'neutrale': riga(`${g} lascia la partita: i suoi comuni restano neutrali.`); break;
+      case 'vittoria': riga(`<b>${g} vince!</b> ${esc(ev.obiettivo||'')}`,'t'); break;
+    } });
+  if(lancio) mostraLancio(lancio,conq); }
+// Toglie dalla selezione quello che lo stato nuovo non permette più.
+function convalida(){ const P=ST.partita, c=contesto();
+  if(c==='piazza'||c==='rinforza'){ if(SEL.da&&!mio(SEL.da)) SEL.da=null; SEL.a=null; }
+  else if(c==='attacca'){ if(SEL.da&&!bersagli(SEL.da).size) SEL.da=null; if(!SEL.da||!bersagli(SEL.da).has(SEL.a)){ SEL.a=null; SEL.ancora=false; } }
+  else if(c==='sposta'){ if(SEL.da&&!approdi(SEL.da).size) SEL.da=null; if(!SEL.da||!approdi(SEL.da).has(SEL.a)) SEL.a=null; }
+  else if(c==='occupa'){ const k=P.occupa.da+'>'+P.occupa.a; if(SEL.occ!==k){ SEL.occ=k; SEL.n=P.occupa.max; } }
+  else { SEL.da=SEL.a=null; }
+  if(c==='piazza'||c==='rinforza'||c==='occupa'||c==='sposta'&&SEL.a){ const [lo,hi]=limiti(c); SEL.n=Math.max(lo,Math.min(hi,SEL.n||lo)); } }
+
+/* ---------- partita: tocchi sulla mappa ---------- */
+function tocca(id){ if(!ST||!ST.partita||ATTESA) return; const c=contesto(); SEL.info=id; SEL.zona=null; SEL.fine=false;
+  if(c==='piazza'||c==='rinforza') SEL.da=mio(id)?id:null;
+  else if(c==='attacca'){
+    if(SEL.da&&bersagli(SEL.da).has(id)){ SEL.a=id; SEL.ancora=false; }
+    else if(bersagli(id).size){ SEL.da=id; SEL.a=null; }
+    else { SEL.da=SEL.a=null; if(mio(id)) avviso(armate(id)<2?'Per attaccare servono almeno 2 armate.':'Da qui non ci sono nemici da attaccare.'); } }
+  else if(c==='sposta'){
+    if(SEL.da&&id!==SEL.da&&approdi(SEL.da).has(id)){ SEL.a=id; SEL.n=armate(SEL.da)-1; }
+    else if(approdi(id).size){ SEL.da=id; SEL.a=null; }
+    else { SEL.da=SEL.a=null; if(mio(id)) avviso(armate(id)<2?'Per spostare servono almeno 2 armate.':'Da qui non ci sono comuni tuoi collegati.'); } }
+  convalida(); aggiorna(); }
+
+/* ---------- partita: disegno ---------- */
+function aggiorna(){ barra(); evid(); }
+function disegnaGioco(){ const P=ST.partita, S=ST.stanza, di=P.giocatori.find(g=>g.id===P.di_turno), tocca_a_me=P.io&&P.di_turno===P.io.id&&P.fase!=='finita';
+  $('hdSmall').textContent=`Giro ${P.giro} · ${FASI[faseVista(P)]||''}`+(IOIDX<0?' · spettatore':'');
+  $('hdBig').innerHTML=P.fase==='finita'?'Partita finita':`${di?segno(di.colore,20):''}<span style="overflow:hidden;text-overflow:ellipsis">${tocca_a_me?'Tocca a te':di?esc(di.nome):'?'}</span>`;
+  document.title=(tocca_a_me?'● Tocca a te — ':'')+"Ros'ka";
+  const conn={}; S.giocatori.forEach(g=>conn[g.id]=g.connesso);
+  $('striscia').innerHTML=P.giocatori.map(g=>`<button class="chip${g.id===P.di_turno&&P.fase!=='finita'?' cur':''}${g.eliminato?' via':''}" aria-label="${esc(g.nome)}">${segno(g.colore,20)}${g.comuni}</button>`).join('');
+  $('pGioc').innerHTML=P.giocatori.map(g=>{ const st=g.eliminato?'eliminato':g.neutrale?'neutrale':conn[g.id]===false?'non connesso':g.id===P.di_turno&&P.fase!=='finita'?'di turno':'';
+    return `<div class="pg${g.id===P.di_turno&&P.fase!=='finita'?' cur':''}${g.eliminato?' via':''}">${segno(g.colore,24)}<span class="nm">${esc(g.nome)}${P.io&&g.id===P.io.id?'<small>tu</small>':''}</span><span class="st">${st}</span>
+      <span class="dt"><b>${g.comuni}</b> comuni · <b>${g.armate}</b> armate · <b>${g.carte}</b> carte${g.eliminato||g.neutrale?'':` · prossimi rinforzi <b>+${g.rinforzi_prossimi}</b>`}</span></div>`; }).join('');
+  disegnaObiettivo(); disegnaCarte(); disegnaZone(); tempo(); aggiorna(); }
+function disegnaObiettivo(){ const P=ST.partita, nasc=store.get('nascondi',false);
+  if(!P.io){ $('pObi').innerHTML='<p class="vuoto">Gli spettatori non hanno un obiettivo.</p>'; $('obiBtn').style.display='none'; return; }
+  const pr=Math.round(Math.max(0,Math.min(1,P.io.progresso||0))*100);
+  $('obiBtn').style.display=''; $('obiBtn').textContent=nasc?'Mostra':'Nascondi';
+  $('pObi').innerHTML=`<div class="obi${nasc?' nascosto':''}"><p>${esc(P.io.obiettivo?P.io.obiettivo.testo:'')}</p>${nasc?'':`<div class="prog" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pr}%"></i></div><small>Avanzamento stimato: ${pr}%${pr>=100&&P.giro<3&&P.fase!=='finita'?'. La vittoria per obiettivo vale dal giro 3.':''}</small>`}</div>`; }
+$('obiBtn').onclick=()=>{ store.set('nascondi',!store.get('nascondi',false)); disegnaObiettivo(); };
+function disegnaCarte(){ const P=ST.partita, io=P.io, carte=io?io.carte||[]:[];
+  $('tabCarte').textContent=carte.length?`Carte (${carte.length})`:'Carte';
+  if(!io){ $('pCarte').innerHTML='<p class="vuoto">Gli spettatori non hanno carte.</p>'; return; }
+  const posso=P.fase==='rinforzi'&&P.di_turno===io.id&&!P.occupa, tris=posso?io.tris||[]:[];
+  const dic=c=>c.simbolo==='jolly'?'Jolly':COM[c.comune]?esc(COM[c.comune].nome):'';
+  $('pCarte').innerHTML=(carte.length?`<div class="carte">${carte.map(c=>`<div class="carta${c.comune&&COM[c.comune]&&mio(c.comune)?' mia':''}">${simbolo(c.simbolo)}<b>${dic(c)}</b><small>${esc(c.simbolo)}</small></div>`).join('')}</div>`:'<p class="vuoto">Nessuna carta. Ne ricevi una a fine turno se conquisti almeno un comune.</p>')
+    +(tris.length?`<div class="trisl">${tris.slice(0,5).map(t=>`<button class="btn vai" data-tris="${t[0]},${t[1]},${t[2]}"><span>${[0,1,2].map(k=>carte[t[k]]?simbolo(carte[t[k]].simbolo):'').join(' ')} Gioca il tris</span><b>+${t[3]}</b></button>`).join('')}</div>`
+      :carte.length?`<p class="leg">${posso?'Nessun tris con queste carte.':'I tris si giocano nella fase rinforzi del tuo turno.'} Bordo rosso: il comune è tuo, vale 2 armate in più nel tris.</p>`:''); }
+$('pCarte').addEventListener('click',e=>{ const b=e.target.closest('[data-tris]'); if(b&&!ATTESA){ mossa({tipo:'tris',carte:b.dataset.tris.split(',').map(Number)}); chiudiSez(); } });
+function disegnaZone(){ const P=ST.partita;
+  const rigaZ=(tipo,k,o)=>{ const tot=o.comuni.length, miei=o.comuni.filter(mio).length, p0=padrone(o.comuni[0]), tutto=o.comuni.every(c=>padrone(c)===p0), g=P.giocatori[p0];
+    return `<button class="zr${SEL.zona===tipo+k?' on':''}" data-z="${tipo}${k}">${tipo==='f'?`<svg viewBox="0 0 24 12" width="24" height="12"><path d="M2,8q5,-6 10,0t10,0" fill="none" stroke="${FIUMI_COL[k]||'#1d5fa8'}" stroke-width="3" stroke-linecap="round"/></svg>`:''}<span>${esc(o.nome)}<small>${tot} comuni${IOIDX>=0?` · tuoi ${miei}`:''}${tutto&&g?` · tutta di ${esc(g.nome)}`:''}</small></span>${tutto&&g?segno(g.colore,18):''}<b>+${o.bonus}</b></button>`; };
+  $('pZone').innerHTML=Object.entries(ROSKA.zone).map(([k,z])=>rigaZ('z',k,z)).join('')+Object.entries(ROSKA.fiumi).map(([k,f])=>rigaZ('f',k,f)).join('')
+    +'<p class="leg">Il numero a destra sono le armate in più a ogni turno per chi possiede tutta la zona o tutto il fiume. Tocca una riga per vederla sulla mappa.<br>Linea spessa: confine di zona. Linea tratteggiata sul mare: rotta di mare. Onda sotto il segno: comune di fiume.</p>'; }
+$('pZone').addEventListener('click',e=>{ const b=e.target.closest('[data-z]'); if(!b) return; const k=b.dataset.z; SEL.zona=SEL.zona===k?null:k; SEL.info=null;
+  disegnaZone(); evid(); if(SEL.zona){ M.inquadra(comuniDi(k)); if(matchMedia('(max-width:760px)').matches) chiudiSez(); } });
+const comuniDi=k=>(k[0]==='z'?ROSKA.zone:ROSKA.fiumi)[k.slice(1)].comuni;
+function evid(){ if(!M||!ST||!ST.partita) return; const P=ST.partita, c=contesto(), L=[]; let chiari=null;
+  if(SEL.zona){ chiari=new Set(comuniDi(SEL.zona)); chiari.forEach(id=>L.push([id,'zona'])); }
+  else if(c==='occupa'){ L.push([P.occupa.da,'sel2'],[P.occupa.a,'sel']); chiari=new Set([P.occupa.da,P.occupa.a]); }
+  else if((c==='attacca'||c==='sposta')&&SEL.da){ const T=SEL.a?new Set([SEL.a]):c==='attacca'?bersagli(SEL.da):approdi(SEL.da);
+    T.forEach(id=>L.push([id,c==='attacca'?'att':'mov'])); L.push([SEL.da,'sel']); chiari=new Set([SEL.da,...T]); }
+  else if((c==='piazza'||c==='rinforza')&&SEL.da) L.push([SEL.da,'sel']);
+  else if(SEL.info) L.push([SEL.info,'info']);
+  M.evidenzia(L,chiari); }
+function scheda(id){ const P=ST.partita, r=ROSKA.comuni[id], g=P.giocatori[padrone(id)], f=(FIUMI_DI[id]||[]).map(x=>ROSKA.fiumi[x].nome), mare=ROSKA.mare.some(p=>p.includes(id));
+  return `${segno(g.colore,14)} <b>${esc(COM[id].nome)}</b> (${esc(r.prov)}) · ${esc(g.nome)}${g.neutrale?' (neutrale)':''} · ${armate(id)} armate · ${esc(ROSKA.zone[r.zona].nome)}${f.length?' · fiume '+esc(f.join(' e ')):''}${mare?' · rotta di mare':''}`; }
+function passo(c){ const [lo,hi]=limiti(c);
+  return `<div class="step"><button data-a="meno" aria-label="Una in meno">−</button><b id="stn">${SEL.n}</b><button data-a="piu" aria-label="Una in più">+</button>${hi-lo>=3?`<input type="range" id="str" min="${lo}" max="${hi}" value="${SEL.n}" aria-label="Quante armate">`:''}</div>`; }
+function barra(){ const P=ST.partita, c=contesto(), di=P.giocatori.find(g=>g.id===P.di_turno), io=P.io&&P.giocatori[IOIDX]; let msg='', ctl='', info=SEL.info&&!SEL.zona;
+  const nc=id=>`<b>${esc(COM[id].nome)}</b> (${armate(id)})`;
+  const tris=P.io&&P.fase==='rinforzi'&&(P.io.tris||[]).length?`<button class="btn" data-a="carte">Tris +${P.io.tris[0][3]}</button>`:'';
+  const modi=`<button class="btn${c==='attacca'?' on':''}" data-a="modo" data-m="attacca">Attacca</button><button class="btn${c==='sposta'?' on':''}" data-a="modo" data-m="sposta">Sposta</button>`;
+  const fine=`<button class="btn ${SEL.fine?'vai':'blu'}" data-a="fine">${SEL.fine?'Conferma: fine turno':'Fine turno'}</button>`;
+  if(c==='guarda') msg=P.fase==='finita'?`Partita finita. <button class="btn" data-a="esito" style="min-height:36px;padding:4px 10px">Vedi il risultato</button>`:'Guardi la partita da spettatore. Tocca un comune per i dettagli.';
+  else if(c==='attendi') msg=io&&io.eliminato?'Sei stato eliminato. Puoi guardare la partita.':io&&io.neutrale?'Hai lasciato la partita. I tuoi comuni sono neutrali.':`${di?segno(di.colore,16):''} Tocca a <b>${di?esc(di.nome):'?'}</b>. Aspetta il tuo turno.`;
+  else if(c==='occupa'){ const o=P.occupa; info=false;
+    msg=`<b>${esc(COM[o.a].nome)} è tuo!</b> Quante armate entrano da ${esc(COM[o.da].nome)}? Da ${o.min} a ${o.max}.`;
+    ctl=passo(c)+`<button class="btn" data-a="min">Minimo</button><button class="btn" data-a="max">Tutte</button><button class="btn vai" data-a="ok">Entra con ${SEL.n}</button>`; }
+  else if(c==='piazza'||c==='rinforza'){
+    msg=`<b class="gr">${P.da_piazzare}</b> ${P.da_piazzare===1?'armata':'armate'} da piazzare. `+(SEL.da?`Quante a ${nc(SEL.da)}?`:'Tocca un tuo comune.');
+    if(SEL.da){ info=false; ctl=passo(c)+(P.da_piazzare>1?`<button class="btn" data-a="max">Tutte</button>`:'')+`<button class="btn vai" data-a="ok">Piazza ${SEL.n}</button>`; }
+    if(c==='rinforza') ctl+=tris; }
+  else if(c==='attacca'){
+    if(SEL.da&&SEL.a){ info=false; const max=Math.min(3,armate(SEL.da)-1);
+      msg=`${nc(SEL.da)} attacca ${nc(SEL.a)} di ${esc(P.giocatori[padrone(SEL.a)].nome)}. Scegli i dadi.`;
+      for(let d=max;d>=1;d--) ctl+=`<button class="btn${d===max?' vai':''}" data-a="dadi" data-n="${d}">${d===max&&SEL.ancora?'Attacca ancora · ':''}${d} ${d===1?'dado':'dadi'}</button>`;
+      ctl+=`<button class="btn" data-a="annulla">Annulla</button>`; }
+    else { msg=SEL.da?`Da ${nc(SEL.da)}: tocca un comune nemico evidenziato.`:'Attacco: tocca un tuo comune con almeno 2 armate. Oppure sposta o chiudi il turno.';
+      if(SEL.da) info=false; ctl=modi+fine+tris; } }
+  else if(c==='sposta'){
+    if(SEL.da&&SEL.a){ info=false; msg=`Da ${nc(SEL.da)} a ${nc(SEL.a)}. Lo spostamento chiude il turno.`;
+      ctl=passo(c)+`<button class="btn" data-a="annulla">Annulla</button><button class="btn vai" data-a="ok">Sposta ${SEL.n} e chiudi</button>`; }
+    else { msg=SEL.da?`Da ${nc(SEL.da)}: tocca un tuo comune evidenziato. Valgono confini, rotte di mare e fiumi.`:'Spostamento: tocca il comune di partenza (almeno 2 armate). Uno solo per turno, poi il turno finisce.';
+      if(SEL.da) info=false; ctl=modi+fine; } }
+  if(info&&COM[SEL.info]) msg+=`<small>${scheda(SEL.info)}</small>`;
+  const A=$('azioni'); A.innerHTML=`<div class="msg">${msg}</div>${ctl?`<div class="ctl">${ctl}</div>`:''}`; A.classList.toggle('attesa',ATTESA); }
+function mossa(azione){ if(!manda({t:'mossa',azione})){ avviso('Connessione persa. Riprova tra poco.'); return; }
+  // Fino alla risposta del server i comandi restano fermi: evita la stessa mossa mandata due volte.
+  ATTESA=true; clearTimeout(tAttesa); tAttesa=setTimeout(()=>{ ATTESA=false; if(ST&&ST.partita) barra(); },4000); }
+$('azioni').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||ATTESA||!ST||!ST.partita) return; const a=b.dataset.a, c=contesto();
+  if(a==='esito'){ finePartita(); return; }
+  if(a==='carte'){ apriSez('carte'); return; }
+  if(a!=='fine') SEL.fine=false;
+  if(a==='meno'||a==='piu'||a==='max'||a==='min'){ const [lo,hi]=limiti(c); SEL.n=a==='max'?hi:a==='min'?lo:Math.max(lo,Math.min(hi,SEL.n+(a==='piu'?1:-1))); }
+  else if(a==='ok') mossa(c==='occupa'?{tipo:'occupa',n:SEL.n}:c==='sposta'?{tipo:'sposta',da:SEL.da,a:SEL.a,n:SEL.n}:{tipo:c==='piazza'?'piazza':'rinforza',comune:SEL.da,n:SEL.n});
+  else if(a==='dadi'){ SEL.ancora=true; mossa({tipo:'attacca',da:SEL.da,a:SEL.a,dadi:+b.dataset.n}); }
+  else if(a==='modo'){ const info=SEL.info; SEL=selVuota(b.dataset.m); SEL.info=info; }
+  else if(a==='annulla'){ SEL=selVuota(SEL.modo); }
+  else if(a==='fine'){ if(SEL.fine){ clearTimeout(tFine); SEL.fine=false; mossa({tipo:'fine'}); } else { SEL.fine=true; clearTimeout(tFine); tFine=setTimeout(()=>{ SEL.fine=false; if(ST&&ST.partita) barra(); },4000); } }
+  aggiorna(); });
+$('azioni').addEventListener('input',e=>{ if(e.target.id!=='str') return; SEL.n=+e.target.value; $('stn').textContent=SEL.n;
+  const ok=$('azioni').querySelector('[data-a="ok"]'); if(ok) ok.textContent=ok.textContent.replace(/\d+/,SEL.n); });
+
+/* ---------- dadi ---------- */
+const PUNTI=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const dado=(v,hex,cls)=>`<i class="dado ${cls||''}" style="--c:${hex}">${[0,1,2,3,4,5,6,7,8].map(i=>`<b${PUNTI[v].includes(i)?' class="p"':''}></b>`).join('')}</i>`;
+let tLancio=0, tRulla=0;
+function mostraLancio(ev,conq){ const P=ST.partita, L=$('lancio'), ga=P.giocatori.find(g=>g.id===ev.g), gd=conq&&conq.a_chi?P.giocatori.find(g=>g.id===conq.a_chi):P.giocatori[padrone(ev.a)];
+  if(!ga||!gd) return;
+  const att=[...ev.att].sort((a,b)=>b-a), dif=[...ev.dif].sort((a,b)=>b-a), ca=COLORI[ga.colore].hex, cd=COLORI[gd.colore].hex;
+  const disegna=fermo=>{ const f=(v,i,mio_,altri)=>{ const ko=fermo&&i<altri.length&&(mio_?v<=altri[i]:v<altri[i]); return dado(fermo?v:1+Math.floor(Math.random()*6),mio_?ca:cd,fermo&&i<altri.length?(ko?'ko':'ok'):''); };
+    L.innerHTML=`<div class="lt">${nomeC(ev.da)} → ${nomeC(ev.a)}</div>
+      <div class="lr"><span class="chi">${segno(ga.colore,18)}<span>${esc(ga.nome)}</span></span><span class="dd">${att.map((v,i)=>f(v,i,true,dif)).join('')}</span><b class="perde">−${ev.perde_att}</b></div>
+      <div class="lr"><span class="chi">${segno(gd.colore,18)}<span>${esc(gd.nome)}</span></span><span class="dd">${dif.map((v,i)=>f(v,i,false,att)).join('')}</span><b class="perde">−${ev.perde_dif}</b></div>`;
+    L.classList.toggle('fermo',fermo); };
+  clearInterval(tRulla); clearTimeout(tLancio); L.classList.remove('on'); void L.offsetWidth; L.classList.add('on');
+  let giri=0; disegna(false); snd('dado');
+  tRulla=setInterval(()=>{ if(++giri<6){ disegna(false); snd('dado'); } else { clearInterval(tRulla); disegna(true); snd('colpo'); } },75);
+  tLancio=setTimeout(()=>L.classList.remove('on'),4200); }
+
+/* ---------- tempo ---------- */
+function tempo(){ const e=$('tempo'), s=ST&&ST.stanza, P=ST&&ST.partita;
+  if(!s||!P||!s.scadenza||P.fase==='finita'||!$('gioco').classList.contains('on')){ e.classList.remove('on'); return; }
+  const r=Math.max(0,Math.round((s.scadenza-Date.now())/1000));
+  e.textContent=r>=3600?`${Math.floor(r/3600)} h ${String(Math.floor(r%3600/60)).padStart(2,'0')}`:`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;
+  e.classList.add('on'); e.classList.toggle('poco',r<=15); }
+setInterval(tempo,500);
+
+/* ---------- pannelli a scomparsa (telefono) ---------- */
+function apriSez(s){ const giu=$('pan').classList.contains('on')&&$('pan').querySelector('.sez.on')?.dataset.s===s;
+  if(giu){ chiudiSez(); return; }
+  $('pan').classList.add('on'); $('pan').scrollTop=0;
+  if(!matchMedia('(max-width:760px)').matches) $('pan').querySelector(`.sez[data-s="${s}"]`).scrollIntoView({block:'nearest'});
+  $('pan').querySelectorAll('.sez').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s===s)); }
+function chiudiSez(){ $('pan').classList.remove('on'); $('tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on')); }
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(b) apriSez(b.dataset.s); });
+$('pan').addEventListener('click',e=>{ if(e.target.closest('.chiudi')) chiudiSez(); });
+$('striscia').addEventListener('click',()=>apriSez('giocatori'));
+
+/* ---------- fine partita, riepilogo, menu ---------- */
+const linkRiep=f=>`riepilogo?stanza=${encodeURIComponent(CODICE)}&formato=${f}`;
+const bottoniRiep=()=>`<div class="due"><a class="btn" href="${linkRiep('html')}" download>⬇ HTML</a><a class="btn" href="${linkRiep('pdf')}" download>⬇ PDF</a></div>`;
+function finePartita(){ const P=ST.partita, v=P.vincitore, gv=v&&P.giocatori.find(g=>g.id===v.id), of=P.obiettivi_finali||{};
+  openModal(`<div class="fine"><h2>Partita finita</h2>
+    ${gv?`<div class="vinc">${segno(gv.colore,34)}<br>${P.io&&gv.id===P.io.id?'Hai vinto!':'Vince '+esc(gv.nome)}</div><p style="text-align:center">${esc(v.obiettivo||'')}</p>`:'<p>La partita è finita senza un vincitore.</p>'}
+    <h3>Gli obiettivi di tutti</h3>
+    ${P.giocatori.map(g=>`<div class="pg">${segno(g.colore,22)}<span class="nm">${esc(g.nome)}</span><span class="st">${gv&&g.id===gv.id?'vincitore':g.eliminato?'eliminato':g.neutrale?'neutrale':''}</span><span class="dt">${esc(of[g.id]||'—')}</span></div>`).join('')}
+    <h3>Riepilogo della partita</h3>${bottoniRiep()}
+    <div class="due"><button class="btn" id="fMappa">Guarda la mappa</button><button class="btn vai" id="fEsci">Torna all'ingresso</button></div></div>`);
+  $('fMappa').onclick=closeModal; $('fEsci').onclick=esciDalGioco; }
+// Fuori dalla sala d'attesa "esci" vuol dire abbandonare: lo manda solo un giocatore ancora in gara. Negli altri casi basta riaprire la connessione.
+function esciDalGioco(){ const P=ST&&ST.partita, io=P&&P.io&&P.giocatori[IOIDX], inGara=io&&P.fase!=='finita'&&!io.eliminato&&!io.neutrale;
+  if(inGara) uscendo=manda({t:'esci'});
+  lascia(); if(!inGara) riconnetti(); }
+$('riepBtn').onclick=()=>openModal(`<h2>Scarica il riepilogo</h2><p>Il riepilogo racconta la partita fino a questo momento: giocatori, mappa, andamento, dadi. Obiettivi e carte compaiono solo a partita finita.</p>${bottoniRiep()}`);
+$('menuBtn').onclick=()=>{ const inGioco=$('gioco').classList.contains('on'), inSala=$('sala').classList.contains('on'), P=ST&&ST.partita, io=P&&P.io&&P.giocatori[IOIDX], inGara=io&&P.fase!=='finita'&&!io.eliminato&&!io.neutrale;
+  openModal(`<h2>${(inGioco||inSala)&&ST?esc(ST.stanza.nome):"Ros'ka"}</h2><div class="menu">
+    <button id="mHow">? Come si gioca</button>
+    ${inGioco||inSala?'<button id="mLink">Copia il link della stanza</button>':''}
+    ${inGioco?'<button id="mRiep">⬇ Scarica il riepilogo</button>':''}
+    <button id="mMuto">${muto?'🔇 Suoni spenti':'🔊 Suoni accesi'}</button>
+    ${inGioco?`<button id="mEsci" style="color:var(--red)">${inGara?'Abbandona la partita':"Torna all'ingresso"}</button>`:''}
+    ${inSala?'<button id="mEsci" style="color:var(--red)">Esci dalla stanza</button>':''}</div>`);
+  $('mHow').onclick=comeSiGioca;
+  $('mMuto').onclick=()=>{ muto=!muto; store.set('muto',muto); $('mMuto').textContent=muto?'🔇 Suoni spenti':'🔊 Suoni accesi'; };
+  if($('mLink')) $('mLink').onclick=()=>{ closeModal(); condividi(); };
+  if($('mRiep')) $('mRiep').onclick=()=>$('riepBtn').onclick();
+  if($('mEsci')) $('mEsci').onclick=()=>{ if(inSala){ closeModal(); $('salaEsci').onclick(); return; }
+    if(!inGara){ esciDalGioco(); return; }
+    openModal(`<h2>Abbandoni la partita?</h2><p>I tuoi comuni restano sulla mappa come neutrali: si difendono ma non attaccano. Non puoi rientrare in gara.</p><div class="due"><button class="btn" id="aNo">Resto</button><button class="btn vai" id="aSi">Abbandono</button></div>`);
+    $('aNo').onclick=closeModal; $('aSi').onclick=esciDalGioco; };
+};
+function comeSiGioca(){ const tab=o=>`<table>${Object.values(o).map(x=>`<tr><td>${esc(x.nome)} <small>(${x.comuni.length} comuni)</small></td><td>+${x.bonus}</td></tr>`).join('')}</table>`;
+  openModal(`<h2>Come si gioca</h2>
+  <p>Ros'ka è un gioco di conquista a turni per 2-8 giocatori sui 97 comuni della mappa. Ogni giocatore ha un <b>obiettivo segreto</b>. Vince il primo che lo raggiunge, oppure chi resta da solo.</p>
+  <h3>Preparazione</h3>
+  <p>I comuni sono distribuiti a caso, con 1 armata ciascuno. Le altre armate si piazzano da sole, oppure a mano: 3 per giro, a turno.</p>
+  <h3>Il turno</h3>
+  <ol><li><b>Rinforzi.</b> Ricevi 1 armata ogni 3 comuni (per difetto, senza minimo), più il bonus di ogni zona e di ogni fiume che possiedi per intero. Piazzale tutte sui tuoi comuni prima di attaccare.</li>
+  <li><b>Attacchi</b>, quanti ne vuoi. Tocca un tuo comune con almeno 2 armate, poi un comune nemico collegato (confine o rotta di mare). Tiri da 1 a 3 dadi, al massimo le tue armate meno una. Chi difende tira un dado per armata, fino a 3. Si confrontano i dadi dal più alto: chi ha il dado più basso perde un'armata. In parità vince chi difende.</li>
+  <li><b>Spostamento</b>, uno solo e facoltativo: chiude il turno. Sposti armate tra due comuni tuoi collegati. Almeno 1 armata resta dove era.</li></ol>
+  <h3>Conquista</h3>
+  <p>Quando il difensore resta senza armate il comune è tuo. Entrano almeno tante armate quanti dadi hai tirato nell'ultimo lancio, al massimo tutte meno una.</p>
+  <p>La vittoria per obiettivo vale dal giro 3. Chi ha già l'obiettivo completo alla fine del giro 2 vince all'inizio del giro 3.</p>
+  <p>Nei primi 4 giri non si può attaccare l'ultimo comune di un giocatore: nessuno è eliminato prima del giro 5. Chi elimina un giocatore prende le sue carte.</p>
+  <h3>Carte e tris</h3>
+  <p>A fine turno ricevi una carta se hai conquistato almeno un comune. Nella fase rinforzi puoi giocare un tris:</p>
+  <table><tr><td>3 cannoni</td><td>+4</td></tr><tr><td>3 fanti</td><td>+6</td></tr><tr><td>3 cavalieri</td><td>+8</td></tr><tr><td>Un fante, un cavaliere, un cannone</td><td>+10</td></tr><tr><td>Jolly + 2 carte uguali</td><td>+12</td></tr></table>
+  <p>Ogni carta del tris con un comune tuo vale 2 armate in più.</p>
+  <h3>Rotte di mare e fiumi</h3>
+  <p>Le <b>rotte di mare</b> sono le linee tratteggiate: valgono come un confine, per attaccare e per spostare.</p>
+  <p>I <b>fiumi</b> servono solo allo spostamento: le armate navigano tra due comuni tuoi dello stesso fiume, anche lontani, se una catena di comuni tuoi di quel fiume li unisce. I comuni di fiume hanno un'onda sotto il segno.</p>
+  <h3>Bonus delle zone</h3>${tab(ROSKA.zone)}
+  <h3>Bonus dei fiumi</h3>${tab(ROSKA.fiumi)}
+  <h3>Tempo e abbandoni</h3>
+  <p>Ogni turno ha un tempo. A tempo scaduto il gioco piazza a caso i rinforzi rimasti e chiude il turno. Dopo 3 turni scaduti di seguito, o se abbandona, un giocatore diventa neutrale: i suoi comuni si difendono ma non attaccano.</p>
+  <h3>Colori e segni</h3>
+  <p>Ogni giocatore ha un colore e un segno: ${COLORI.map((c,i)=>segno(i,18)).join(' ')}. Il numero dentro il segno sono le armate del comune.</p>`); }
+
+/* ---------- avvio ---------- */
+if(!DATI_OK){ document.querySelector('#ingresso .scroll').innerHTML='<div class="card"><h3>Errore</h3><p>I dati della mappa non sono disponibili. Ricarica la pagina.</p></div>'; }
+else { const inv=(new URLSearchParams(location.search).get('stanza')||'').trim().toUpperCase();
+  const invita=()=>{ $('invCod').textContent=inv; $('invito').style.display=''; $('invBtn').onclick=()=>entra(inv); $('invNo').onclick=()=>{ $('invito').style.display='none'; urlStanza(null); }; };
+  // Con un link di invito e un nome già salvato si entra subito. Senza nome la pagina lo chiede prima.
+  if(/^[A-Z0-9]{6}$/.test(inv)){ if(IO.nome) CODICE=inv; else invita(); }
+  connetti(); }
+</script>
+</body>
+</html>
